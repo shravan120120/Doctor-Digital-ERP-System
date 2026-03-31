@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .s-section h3 {
+      font-family: var(--font-h);
+      font-size: 15px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .s-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .s-row:last-child {
+      border-bottom: none;
+    }
+
+    .s-label h4 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .s-label p {
+      font-size: 13px;
+      color: var(--txt-m);
+      margin-top: 2px;
+    }
+
+    .sw {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .sw input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .sw-sl {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 24px;
+      transition: .3s;
+    }
+
+    .sw-sl::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .3s;
+    }
+
+    .sw input:checked~.sw-sl {
+      background: var(--sky);
+    }
+
+    .sw input:checked~.sw-sl::before {
+      transform: translateX(20px);
+    }
+
+    .prof-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--surf);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .prof-av {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--sky), var(--indigo));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Settings</h1>
+          <p class="ph-sub">Manage your account and preferences</p>
+        </div>
+      </div>
+      <div style="max-width:640px;">
+        <div class="alert ok" id="okMsg">✓ Saved successfully!</div>
+
+        <!-- PROFILE -->
+        <div class="card s-section mb-20">
+          <h3>Profile</h3>
+          <div class="prof-card">
+            <div class="prof-av" id="profAv">?</div>
+            <div>
+              <div style="font-size:18px;font-weight:700;" id="profName">—</div>
+              <div style="color:var(--txt-m);font-size:13px;" id="profEmail">—</div>
+              <div style="font-size:11px;color:var(--sky);font-weight:600;text-transform:uppercase;margin-top:3px;"
+                id="profRole">—</div>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="fgrp"><label>Display Name</label><input id="sName" placeholder="Your name"></div>
+            <div class="fgrp" id="specF" style="display:none;"><label>Specialty</label><input id="sSpec"
+                placeholder="Your specialty"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;"><button class="btn btn-primary" onclick="saveProfile()"><i
+                class="fas fa-save"></i> Save Changes</button></div>
+        </div>
+
+        <!-- CHANGE PASSWORD -->
+        <div class="card s-section mb-20">
+          <h3>Change Password</h3>
+          <div class="alert err" id="passErr"></div>
+          <div class="fgrp"><label>Current Password</label><input type="password" id="oldP"
+              placeholder="Current password"></div>
+          <div class="fgrp"><label>New Password (min 6)</label><input type="password" id="newP"
+              placeholder="New password"></div>
+          <div style="display:flex;justify-content:flex-end;"><button class="btn btn-primary"
+              onclick="doChangePass()"><i class="fas fa-key"></i> Change Password</button></div>
+        </div>
+
+        <!-- APPEARANCE -->
+        <div class="card s-section mb-20">
+          <h3>Appearance</h3>
+          <div class="s-row">
+            <div class="s-label">
+              <h4>Dark Mode</h4>
+              <p>Toggle between dark and light themes</p>
+            </div>
+            <label class="sw"><input type="checkbox" id="darkChk" onchange="handleTheme(this)"><span
+                class="sw-sl"></span></label>
+          </div>
+        </div>
+
+        <!-- ACCOUNT -->
+        <div class="card s-section">
+          <h3>Account</h3>
+          <div class="s-row">
+            <div class="s-label">
+              <h4>Sign Out</h4>
+              <p>Log out from all devices</p>
+            </div>
+            <button class="btn btn-danger" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('settings.html');
+    const user = getUser();
+    if (user) {
+      document.getElementById('profAv').textContent = user.name ? user.name[0].toUpperCase() : '?';
+      document.getElementById('profName').textContent = user.name || '—';
+      document.getElementById('profEmail').textContent = user.email || '—';
+      document.getElementById('profRole').textContent = user.role || '—';
+      document.getElementById('sName').value = user.name || '';
+      if (user.role === 'doctor') { document.getElementById('specF').style.display = 'block'; document.getElementById('sSpec').value = user.specialty || ''; }
+    }
+    document.getElementById('darkChk').checked = document.body.classList.contains('dark');
+    function handleTheme(cb) { const t = cb.checked ? 'dark' : 'light'; document.body.classList.remove('dark', 'light'); document.body.classList.add(t); localStorage.setItem('ch_theme', t); }
+    function showOk() { const el = document.getElementById('okMsg'); el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 3000); }
+
+    async function saveProfile() {
+      const name = document.getElementById('sName').value.trim();
+      if (!name) { alert('Name cannot be empty'); return; }
+      const data = { name };
+      if (user && user.role === 'doctor') data.specialty = document.getElementById('sSpec').value.trim();
+      try {
+        const res = await updateProfile(data);
+        localStorage.setItem('ch_user', JSON.stringify({ ...user, ...res.user }));
+        document.getElementById('profName').textContent = name;
+        document.getElementById('profAv').textContent = name[0].toUpperCase();
+        showOk();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function doChangePass() {
+      const err = document.getElementById('passErr'); err.style.display = 'none';
+      const o = document.getElementById('oldP').value, n = document.getElementById('newP').value;
+      if (!o || !n) { err.textContent = 'Both fields are required'; err.style.display = 'block'; return; }
+      if (n.length < 6) { err.textContent = 'New password must be at least 6 characters'; err.style.display = 'block'; return; }
+      try { await changePassword(o, n); document.getElementById('oldP').value = ''; document.getElementById('newP').value = ''; showOk(); }
+      catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+    }
+  </script>
+</body </html>

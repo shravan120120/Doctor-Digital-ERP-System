@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>My Health Profile · Vanshi Care</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .prof-header {
+            background: linear-gradient(135deg, rgba(56, 189, 248, .1), rgba(99, 102, 241, .1));
+            border: 1px solid rgba(56, 189, 248, .2);
+            border-radius: var(--r);
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .prof-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 8px 16px rgba(56, 189, 248, 0.2);
+        }
+
+        .prof-info h2 {
+            font-family: var(--font-h);
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .vital-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .vital-icon {
+            font-size: 20px;
+            color: var(--sky);
+            margin-bottom: 8px;
+        }
+
+        .vital-icon.heart {
+            color: #ef4444;
+        }
+
+        .vital-icon.weight {
+            color: #f59e0b;
+        }
+
+        .vital-icon.blood {
+            color: #ec4899;
+        }
+
+        .vital-val {
+            font-family: var(--font-h);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--txt);
+        }
+
+        .vital-lbl {
+            font-size: 12px;
+            color: var(--txt-m);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: 2px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+            margin-top: 16px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .tl-item {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--sky);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 1px var(--border);
+        }
+
+        .tl-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .tl-card h4 {
+            font-family: var(--font-h);
+            font-size: 16px;
+            color: var(--sky);
+            margin-bottom: 4px;
+        }
+
+        .tl-meta {
+            font-size: 13px;
+            color: var(--txt-m);
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .tl-body {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tl-presc {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: rgba(56, 189, 248, 0.05);
+            border-left: 3px solid var(--sky);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+    <div class="page">
+        <div class="sidebar"></div>
+        <div class="main">
+            <div class="ph">
+                <div>
+                    <h1 class="ph-title">My Health Profile</h1>
+                    <p class="ph-sub">Your personal medical history and vitals</p>
+                </div>
+            </div>
+
+            <div id="content">
+                <div class="loader">
+                    <div class="spin"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="api.js?v=3"></script>
+    <script src="sidebar.js?v=3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        initPage('profile.html', 'user');
+
+        // Store profile locally for PDF generation
+        let myProfile = null;
+
+        async function loadProfile() {
+            const el = document.getElementById('content');
+            try {
+                const response = await req(`${API}/patients/me`, { headers: authHeaders() });
+                myProfile = response;
+                const p = myProfile;
+
+                // Vitals
+                const vitalsHtml = `
+          <div class="vitals-grid">
+            <div class="vital-card">
+              <div class="vital-icon"><i class="fas fa-calendar-alt"></i></div>
+              <div class="vital-val">${p.age || '—'}</div>
+              <div class="vital-lbl">Age</div>
+            </div>
+            <div class="vital-card">
+              <div class="vital-icon blood"><i class="fas fa-tint"></i></div>
+              <div class="vital-val">${p.blood || '—'}</div>
+              <div class="vital-lbl">Blood Group</div>
+            </div>
+            <div class="vital-card">
+              <div class="vital-icon weight"><i class="fas fa-weight"></i></div>
+              <div class="vital-val">${p.weight || '—'}</div>
+              <div class="vital-lbl">Weight</div>
+            </div>
+            <div class="vital-card">
+              <div class="vital-icon heart"><i class="fas fa-heartbeat"></i></div>
+              <div class="vital-val">${p.heart || '—'}</div>
+              <div class="vital-lbl">Heart Rate</div>
+            </div>
+          </div>
+        `;
+
+                // Timeline
+                let historyHtml = '';
+                if (p.history && p.history.length > 0) {
+                    // Sort history by date descending
+                    const sorted = p.history.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    historyHtml = '<div class="timeline">' + sorted.map((h, i) => `
+            <div class="tl-item">
+              <div class="tl-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h4>${h.issue || 'Doctor Visit'}</h4>
+                    <div class="tl-meta">
+                      <span><i class="fas fa-calendar" style="font-size:11px;"></i> ${h.date || '—'}</span>
+                      <span><i class="fas fa-user-md" style="font-size:11px;"></i> Dr. ${h.doctor || '—'}</span>
+                    </div>
+                  </div>
+                  ${h.prescription ? `<button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,.3);" onclick="downloadHistoryPDF(${i})"><i class="fas fa-file-pdf"></i> PDF</button>` : ''}
+                </div>
+                ${h.notes ? `<div class="tl-body"><i class="fas fa-notes-medical" style="color:var(--txt-m);margin-right:4px;"></i> ${h.notes}</div>` : ''}
+                ${h.prescription ? `<div class="tl-presc"><div style="font-weight:600;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--sky);">Prescribed Medicines:</div>${h.prescription}</div>` : ''}
+              </div>
+            </div>
+          `).join('') + '</div>';
+                } else {
+                    historyHtml = `<div class="empty" style="margin-top:20px;padding:30px;"><i class="fas fa-notes-medical"></i><p>No medical history found. Book an appointment to get started!</p></div>`;
+                }
+
+                el.innerHTML = `
+          <div class="prof-header">
+            <div class="prof-avatar">${p.name[0].toUpperCase()}</div>
+            <div class="prof-info">
+              <h2>${p.name}</h2>
+              <div style="color:var(--txt-m);font-size:14px;">Patient ID: ${p.patient_id}</div>
+              <div style="color:var(--txt-m);font-size:14px;margin-top:2px;">
+                ${p.contact ? `<i class="fas fa-phone-alt" style="font-size:11px;margin-right:4px;"></i> ${p.contact}` : ''}
+                ${p.email ? `<span style="margin:0 8px;">·</span><i class="fas fa-envelope" style="font-size:11px;margin-right:4px;"></i> ${p.email}` : ''}
+              </div>
+            </div>
+          </div>
+          ${vitalsHtml}
+          <div class="card">
+            <h3 style="font-family:var(--font-h);font-size:17px;margin-bottom:8px;">Medical History</h3>
+            <p style="font-size:13px;color:var(--txt-m);margin-bottom:16px;">Past appointments, diagnoses, and prescriptions</p>
+            ${historyHtml}
+          </div>
+          
+          <div class="card" style="margin-top:24px;">
+            <h3 style="font-family:var(--font-h);font-size:17px;margin-bottom:8px;">Reports & Scans</h3>
+            <p style="font-size:13px;color:var(--txt-m);margin-bottom:16px;">View or download your uploaded medical files</p>
+            ${p.reports && p.reports.length > 0 ? p.reports.map(r => `
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surf); border:1px solid var(--border); padding:16px; border-radius:12px; margin-bottom:12px;">
+                <div>
+                  <div style="font-weight:700; color:var(--sky); font-size:15px; margin-bottom:4px;"><i class="fas fa-file-medical-alt" style="margin-right:6px;"></i> ${r.report_type}</div>
+                  <div style="font-size:12px; color:var(--txt-m);">Uploaded on ${r.created_at ? r.created_at.split(' ')[0] : '—'} by Dr. ${r.doctor || '—'}</div>
+                  ${r.notes ? `<div style="font-size:13px; margin-top:8px;"><i class="fas fa-comment-medical" style="color:var(--txt-m); margin-right:6px;"></i>${r.notes}</div>` : ''}
+                </div>
+                <a href="${r.file_url}" target="_blank" class="btn btn-sm btn-outline"><i class="fas fa-download"></i> View</a>
+              </div>
+            `).join('') : `<div class="empty" style="padding:20px; border-radius:12px; border:1px dashed var(--border);"><i class="fas fa-folder-open"></i><p>No reports or scans found.</p></div>`}
+          </div>
+        `;
+            } catch (e) {
+                if (e.message.includes("No patient profile")) {
+                    el.innerHTML = `
+            <div class="empty" style="margin-top:40px;">
+              <i class="fas fa-user-injured" style="font-size:48px;color:var(--sky);margin-bottom:16px;"></i>
+              <h3 style="font-family:var(--font-h);font-size:18px;margin-bottom:8px;">Profile Initializing...</h3>
+              <p style="max-width:400px;margin:0 auto;line-height:1.6;">You don't have a formal patient folder yet!<br>Book your first appointment with a doctor, and your medical timeline will automatically appear here once the doctor adds their notes.</p>
+              <br><a href="appointments.html" class="btn btn-primary"><i class="fas fa-calendar-plus"></i> Book Appointment</a>
+            </div>
+          `;
+                } else {
+                    el.innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></div>`;
+                }
+            }
+        }
+
+        function downloadHistoryPDF(historyIndex) {
+            if (!myProfile || !myProfile.history) return;
+            const p = myProfile;
+            const h = p.history[historyIndex];
+            if (!h) return;
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const w = doc.internal.pageSize.getWidth();
+            let y = 16;
+
+            // Header
+            doc.setFillColor(8, 15, 40);
+            doc.rect(0, 0, w, 42, 'F');
+            doc.setTextColor(56, 189, 248);
+            doc.setFontSize(22);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Vanshi Care', 14, y + 6);
+            doc.setFontSize(10);
+            doc.setTextColor(160, 174, 192);
+            doc.text('Medical Record / Prescription', 14, y + 14);
+            doc.setFontSize(9);
+            doc.text('Date: ' + (h.date || '—'), w - 14, y + 6, { align: 'right' });
+            doc.text('Patient ID: ' + p.patient_id, w - 14, y + 14, { align: 'right' });
+            y = 52;
+
+            // Patient & Doctor info
+            doc.setTextColor(40, 40, 40);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Patient:', 14, y);
+            doc.setFont('helvetica', 'bold');
+            doc.text(p.name || '—', 42, y);
+            doc.setFont('helvetica', 'normal');
+            if (p.age) { doc.text('Age: ' + p.age, 14, y + 6); }
+            if (p.contact) { doc.text('Contact: ' + p.contact, 70, y + 6); }
+
+            doc.text('Doctor:', w / 2 + 10, y);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Dr. ' + (h.doctor || '—'), w / 2 + 34, y);
+            y += 16;
+
+            // Divider
+            doc.setDrawColor(200, 200, 200);
+            doc.line(14, y, w - 14, y);
+            y += 8;
+
+            // Diagnosis / Issue
+            if (h.issue) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text('Diagnosis / Issue:', 14, y);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.text(h.issue, 54, y);
+                y += 10;
+            }
+
+            // Medicines
+            if (h.prescription) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text('Prescribed Medicines:', 14, y);
+                y += 6;
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(40, 40, 40);
+                const lines = doc.splitTextToSize(h.prescription, w - 30);
+                doc.text(lines, 14, y);
+                y += lines.length * 6;
+            }
+
+            y += 4;
+
+            // Notes
+            if (h.notes) {
+                doc.setDrawColor(200, 200, 200);
+                doc.line(14, y, w - 14, y);
+                y += 8;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.text('Doctor Notes:', 14, y);
+                doc.setFont('helvetica', 'normal');
+                y += 6;
+                const lines = doc.splitTextToSize(h.notes, w - 30);
+                doc.text(lines, 14, y);
+                y += lines.length * 5;
+            }
+
+            // Footer
+            y += 14;
+            doc.setDrawColor(200, 200, 200);
+            doc.line(14, y, w - 14, y);
+            y += 8;
+            doc.setFontSize(8);
+            doc.setTextColor(120, 120, 120);
+            doc.text('This is a computer-generated record from Vanshi Care Healthcare Management System.', 14, y);
+            doc.text('Doctor\'s Signature: ____________________', w - 14, y, { align: 'right' });
+
+            doc.save(`Medical_Record_${p.name}_${h.date}.pdf`);
+        }
+
+        loadProfile();
+    </script>
+</body>
+
+</html>

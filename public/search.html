@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Search · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .big-inp input {
+      font-size: 17px;
+      padding: 14px 14px 14px 44px;
+    }
+
+    .big-inp i {
+      font-size: 16px;
+    }
+
+    .res-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: var(--tr);
+    }
+
+    .res-item:hover {
+      border-color: var(--sky);
+      box-shadow: 0 0 14px rgba(56, 189, 248, .1);
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Search</h1>
+          <p class="ph-sub">Find patients across the system</p>
+        </div>
+      </div>
+      <div class="search-bar big-inp" style="margin-bottom:24px;">
+        <div class="search-wrap"><i class="fas fa-search"></i><input id="q"
+            placeholder="Search by patient name, phone, or ID..." oninput="handleSearch()" autofocus></div>
+        <button class="btn btn-primary" onclick="doSearch(document.getElementById('q').value.trim())"><i
+            class="fas fa-search"></i> Search</button>
+      </div>
+      <div id="res">
+        <div class="empty"><i class="fas fa-search"></i>
+          <h3 style="font-size:17px;margin-bottom:6px;">Start searching</h3>
+          <p>Type a patient name, phone number, or patient ID</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('search.html', 'admin', 'doctor', 'receptionist');
+    let st;
+    function handleSearch() { clearTimeout(st); const q = document.getElementById('q').value.trim(); if (!q) { document.getElementById('res').innerHTML = '<div class="empty"><i class="fas fa-search"></i><p>Type to search</p></div>'; return; } st = setTimeout(() => doSearch(q), 380); }
+    async function doSearch(q) {
+      if (!q) return;
+      const el = document.getElementById('res'); el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      try {
+        const ps = await getPatients(q);
+        if (!ps.length) { el.innerHTML = `<div class="empty"><i class="fas fa-user-slash"></i><h3 style="font-size:15px;margin-bottom:6px;">No results</h3><p>No patients found for "${q}"</p></div>`; return; }
+        el.innerHTML = `<div style="font-size:13px;color:var(--txt-m);margin-bottom:12px;">${ps.length} patient(s) found for "<strong>${q}</strong>"</div>` + ps.map(p => `
+      <div class="res-item" onclick="window.location.href='/patients.html'">
+        <div class="stat-ic ic-blue" style="width:40px;height:40px;"><i class="fas fa-user"></i></div>
+        <div style="flex:1;"><div style="font-weight:600;font-size:15px;">${p.name}</div><div style="font-size:13px;color:var(--txt-m);">${p.patient_id || ''} · ${p.contact || ''} · ${p.gender || ''} ${p.age ? '· ' + p.age + ' yrs' : ''}</div></div>
+        ${p.blood ? `<span class="badge" style="background:rgba(56,189,248,.1);color:var(--sky);">${p.blood}</span>` : ''}
+        <i class="fas fa-chevron-right" style="color:var(--txt-m);font-size:12px;"></i>
+      </div>`).join('');
+      } catch (e) { el.innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></div>`; }
+    }
+  </script>
+</body>
+
+</html>

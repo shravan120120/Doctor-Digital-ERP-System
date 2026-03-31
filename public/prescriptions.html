@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prescriptions · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    .share-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surf);
+      color: var(--txt);
+      transition: all .25s ease;
+      text-decoration: none;
+    }
+
+    .share-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+    }
+
+    .share-btn i {
+      font-size: 14px;
+    }
+
+    .share-btn.pdf {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .share-btn.pdf:hover {
+      box-shadow: 0 4px 16px rgba(239, 68, 68, .35);
+    }
+
+    .share-btn.email {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .share-btn.email:hover {
+      box-shadow: 0 4px 16px rgba(56, 189, 248, .35);
+    }
+
+    .share-btn.whatsapp {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .share-btn.whatsapp:hover {
+      box-shadow: 0 4px 16px rgba(34, 197, 94, .35);
+    }
+
+    .share-btn.print {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .share-btn.print:hover {
+      box-shadow: 0 4px 16px rgba(99, 102, 241, .35);
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Prescriptions</h1>
+          <p class="ph-sub">View and manage digital prescriptions</p>
+        </div><button class="btn btn-primary" id="newBtn" style="display:none;" onclick="openM('pModal')"><i
+            class="fas fa-plus"></i> New Prescription</button>
+      </div>
+      <div id="list">
+        <div class="loader">
+          <div class="spin"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pModal">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-hd">
+        <h3>New Prescription</h3><button class="modal-x" onclick="closeM('pModal')">×</button>
+      </div>
+      <div class="alert err" id="pErr"></div>
+      <div class="g3">
+        <div class="fgrp">
+          <label>Patient Name *</label>
+          <input id="pPN" list="patientList" placeholder="Patient name" autocomplete="off"
+            oninput="handlePatientSelect(this.value)">
+          <datalist id="patientList"></datalist>
+          <input type="hidden" id="pPID">
+        </div>
+        <div class="fgrp"><label>Age</label><input id="pPA" placeholder="Age"></div>
+        <div class="fgrp"><label>Contact</label><input id="pPC" placeholder="Phone / Email"></div>
+      </div>
+      <div class="fgrp"><label>Diagnosis</label><input id="pDiag" placeholder="Primary diagnosis"></div>
+      <div class="flex-b mb-12" style="margin-top:4px;"><label
+          style="font-size:12px;font-weight:600;color:var(--txt-m);text-transform:uppercase;letter-spacing:.04em;">Medicines</label><button
+          class="btn btn-sm btn-outline" onclick="addMed()"><i class="fas fa-plus"></i> Add Medicine</button></div>
+      <div id="medRows"></div>
+      <div class="fgrp"><label>Special Instructions</label><textarea id="pInstr" rows="2"
+          placeholder="Dietary advice or special notes..."></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-outline" onclick="closeM('pModal')">Cancel</button>
+        <button class="btn btn-primary" id="pSave" onclick="savePresc()">Create Prescription</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="vModal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-hd">
+        <h3>Prescription Details</h3><button class="modal-x" onclick="closeM('vModal')">×</button>
+      </div>
+      <div id="vBody"></div>
+    </div>
+  </div>
+
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('prescriptions.html');
+    let prescs = [];
+    let allPatients = [];
+    const user = getUser();
+    if (user && user.role === 'doctor') document.getElementById('newBtn').style.display = 'inline-flex';
+
+    async function load() {
+      const el = document.getElementById('list'); el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      try {
+        prescs = await getPrescriptions();
+        if (['admin', 'doctor', 'receptionist'].includes(user.role)) {
+          allPatients = await getPatients();
+          const datalist = document.getElementById('patientList');
+          if (datalist) {
+            datalist.innerHTML = allPatients.map(p => `<option value="${p.name}" data-id="${p.id}" data-pid="${p.patient_id}" data-age="${p.age || ''}" data-contact="${p.contact || p.email || ''}">`).join('');
+          }
+        }
+        render();
+      }
+      catch (e) { el.innerHTML = `<div class="empty"><i class="fas fa-prescription"></i><p>${e.message}</p></div>`; }
+    }
+
+    function handlePatientSelect(name) {
+      const p = allPatients.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (p) {
+        document.getElementById('pPID').value = p.id;
+        document.getElementById('pPA').value = p.age || '';
+        document.getElementById('pPC').value = p.contact || p.email || '';
+      } else {
+        document.getElementById('pPID').value = '';
+      }
+    }
+
+    function render() {
+      const el = document.getElementById('list');
+      const canD = ['admin', 'doctor'].includes(user.role);
+      if (!prescs.length) { el.innerHTML = '<div class="empty"><i class="fas fa-prescription"></i><p>No prescriptions found</p></div>'; return; }
+      el.innerHTML = '<div class="gc">' + prescs.map(p => `
+    <div class="presc-card">
+      <div class="flex-b mb-12">
+        <div>
+          <div style="font-family:var(--font-h);font-size:16px;font-weight:700;">${p.patient_name || '—'}</div>
+          <div style="font-size:13px;color:var(--txt-m);">Dr. ${p.doctor_name || '—'}</div>
+          <div style="font-size:12px;color:var(--txt-m);margin-top:2px;"><i class="fas fa-calendar" style="font-size:10px;"></i> ${p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'}</div>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-sm btn-outline btn-icon" onclick="viewP(${p.id})" title="View"><i class="fas fa-eye"></i></button>
+          <button class="btn btn-sm btn-outline btn-icon" onclick="downloadPDF(${p.id})" title="Download PDF" style="color:#ef4444;border-color:rgba(239,68,68,.3);"><i class="fas fa-file-pdf"></i></button>
+          ${canD ? `<button class="btn btn-sm btn-danger btn-icon" onclick="delP(${p.id})"><i class="fas fa-trash"></i></button>` : ''}
+        </div>
+      </div>
+      ${p.diagnosis ? `<div style="font-size:13px;color:var(--txt-m);margin-bottom:10px;"><i class="fas fa-diagnoses" style="font-size:11px;"></i> ${p.diagnosis}</div>` : ''}
+      ${(p.medicines || []).slice(0, 3).map(m => `<div class="med-row-item"><div><strong>${m.name}</strong>${m.dose ? ' — ' + m.dose : ''}</div><div class="tags">${m.morning ? '<span class="tag">M</span>' : ''}${m.day ? '<span class="tag">D</span>' : ''}${m.night ? '<span class="tag">N</span>' : ''}<span class="tag tag-meal">${m.meal || 'Before Meal'}</span></div></div>`).join('')}
+      ${(p.medicines || []).length > 3 ? `<div style="font-size:12px;color:var(--txt-m);padding:4px 0;">+${p.medicines.length - 3} more medicines</div>` : ''}
+    </div>`).join('') + '</div>';
+    }
+
+    function viewP(id) {
+      const p = prescs.find(x => x.id === id); if (!p) return;
+      const contact = p.patient_contact || '';
+      const isEmail = contact.includes('@');
+      const isPhone = contact && !isEmail;
+
+      document.getElementById('vBody').innerHTML = `
+    <div class="g2 mb-12"><div><div style="color:var(--txt-m);font-size:12px;">Patient</div><div style="font-weight:700;font-size:18px;">${p.patient_name || '—'}</div><div style="color:var(--txt-m);font-size:13px;">Age: ${p.patient_age || '—'} ${contact ? '· ' + contact : ''}</div></div><div><div style="color:var(--txt-m);font-size:12px;">Doctor</div><div style="font-weight:600;">Dr. ${p.doctor_name || '—'}</div><div style="color:var(--txt-m);font-size:13px;">${p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'}</div></div></div>
+    ${p.diagnosis ? `<div style="margin-bottom:14px;"><div style="color:var(--txt-m);font-size:12px;">Diagnosis</div><div style="font-weight:600;">${p.diagnosis}</div></div>` : ''}
+    <h4 style="font-family:var(--font-h);margin-bottom:10px;">Medicines</h4>
+    ${(p.medicines || []).map(m => `<div class="med-row-item" style="margin-bottom:6px;"><div><strong>${m.name}</strong>${m.dose ? ' — ' + m.dose : ''}</div><div class="tags">${m.morning ? '<span class="tag">Morning</span>' : ''}${m.day ? '<span class="tag">Day</span>' : ''}${m.night ? '<span class="tag">Night</span>' : ''}<span class="tag tag-meal">${m.meal || 'Before Meal'}</span></div></div>`).join('')}
+    ${p.instructions ? `<div style="margin-top:14px;"><div style="color:var(--txt-m);font-size:12px;">Special Instructions</div><div style="margin-top:4px;font-size:14px;">${p.instructions}</div></div>` : ''}
+    <div class="share-btns">
+      <button class="share-btn pdf" onclick="downloadPDF(${p.id})"><i class="fas fa-file-pdf"></i> Download PDF</button>
+      <button class="share-btn print" onclick="printPresc(${p.id})"><i class="fas fa-print"></i> Print</button>
+      <a class="share-btn email" href="${buildEmailLink(p)}" target="_blank"><i class="fas fa-envelope"></i> Send Email</a>
+      <a class="share-btn whatsapp" href="${buildWhatsAppLink(p)}" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>`;
+      openM('vModal');
+    }
+
+    // download prescription as PDF using jsPDF
+    function downloadPDF(id) {
+      const p = prescs.find(x => x.id === id); if (!p) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const w = doc.internal.pageSize.getWidth();
+      let y = 16;
+
+      // Header
+      doc.setFillColor(8, 15, 40);
+      doc.rect(0, 0, w, 42, 'F');
+      doc.setTextColor(56, 189, 248);
+      doc.setFontSize(22);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Vanshi Care', 14, y + 6);
+      doc.setFontSize(10);
+      doc.setTextColor(160, 174, 192);
+      doc.text('Digital Prescription', 14, y + 14);
+      doc.setFontSize(9);
+      doc.text('Date: ' + (p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'), w - 14, y + 6, { align: 'right' });
+      doc.text('Rx #' + p.id, w - 14, y + 14, { align: 'right' });
+      y = 52;
+
+      // Patient & Doctor info
+      doc.setTextColor(40, 40, 40);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Patient:', 14, y);
+      doc.setFont('helvetica', 'bold');
+      doc.text(p.patient_name || '—', 42, y);
+      doc.setFont('helvetica', 'normal');
+      if (p.patient_age) { doc.text('Age: ' + p.patient_age, 14, y + 6); }
+      if (p.patient_contact) { doc.text('Contact: ' + p.patient_contact, 70, y + 6); }
+      doc.text('Doctor:', w / 2 + 10, y);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Dr. ' + (p.doctor_name || '—'), w / 2 + 34, y);
+      y += 16;
+
+      // Divider
+      doc.setDrawColor(200, 200, 200);
+      doc.line(14, y, w - 14, y);
+      y += 8;
+
+      // Diagnosis
+      if (p.diagnosis) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('Diagnosis:', 14, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(p.diagnosis, 50, y);
+        y += 10;
+      }
+
+      // Medicines table
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Medicines:', 14, y);
+      y += 8;
+
+      // Table header
+      doc.setFillColor(240, 243, 248);
+      doc.rect(14, y - 4, w - 28, 8, 'F');
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(80, 80, 80);
+      doc.text('#', 16, y);
+      doc.text('Medicine', 24, y);
+      doc.text('Dose', 90, y);
+      doc.text('Morning', 120, y);
+      doc.text('Day', 140, y);
+      doc.text('Night', 154, y);
+      doc.text('Meal', 170, y);
+      y += 8;
+
+      // Table rows
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(40, 40, 40);
+      (p.medicines || []).forEach((m, i) => {
+        if (y > 265) { doc.addPage(); y = 20; }
+        doc.text(String(i + 1), 16, y);
+        doc.text(m.name || '—', 24, y);
+        doc.text(m.dose || '—', 90, y);
+        doc.text(m.morning ? '✓' : '—', 125, y);
+        doc.text(m.day ? '✓' : '—', 143, y);
+        doc.text(m.night ? '✓' : '—', 158, y);
+        doc.text(m.meal || 'Before Meal', 170, y);
+        y += 7;
+      });
+      y += 4;
+
+      // Instructions
+      if (p.instructions) {
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, y, w - 14, y);
+        y += 8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text('Special Instructions:', 14, y);
+        doc.setFont('helvetica', 'normal');
+        y += 6;
+        const lines = doc.splitTextToSize(p.instructions, w - 30);
+        doc.text(lines, 14, y);
+        y += lines.length * 5;
+      }
+
+      // Footer
+      y += 14;
+      doc.setDrawColor(200, 200, 200);
+      doc.line(14, y, w - 14, y);
+      y += 8;
+      doc.setFontSize(8);
+      doc.setTextColor(120, 120, 120);
+      doc.text('This is a computer-generated prescription from Vanshi Care Healthcare Management System.', 14, y);
+      doc.text('Doctor\'s Signature: ____________________', w - 14, y, { align: 'right' });
+
+      doc.save(`Prescription_${p.patient_name}_${p.id}.pdf`);
+    }
+
+    // print prescription
+    function printPresc(id) {
+      const p = prescs.find(x => x.id === id); if (!p) return;
+      const medsRows = (p.medicines || []).map((m, i) =>
+        `<tr><td>${i + 1}</td><td>${m.name}</td><td>${m.dose || '—'}</td><td>${m.morning ? '✓' : '—'}</td><td>${m.day ? '✓' : '—'}</td><td>${m.night ? '✓' : '—'}</td><td>${m.meal || 'Before Meal'}</td></tr>`
+      ).join('');
+      const html = `<html><head><title>Prescription - ${p.patient_name}</title><style>
+        body{font-family:Arial,sans-serif;padding:20px;color:#222}
+        h1{color:#0284c7;margin-bottom:4px}
+        .sub{color:#666;font-size:13px;margin-bottom:20px}
+        .info{display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #ddd}
+        table{width:100%;border-collapse:collapse;margin:12px 0}
+        th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}
+        th{background:#f0f3f8;font-weight:700}
+        .footer{margin-top:30px;font-size:11px;color:#888;border-top:1px solid #ddd;padding-top:12px;display:flex;justify-content:space-between}
+      </style></head><body>
+        <h1>Vanshi Care</h1>
+        <div class="sub">Digital Prescription · Rx #${p.id} · ${p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'}</div>
+        <div class="info"><div><strong>Patient:</strong> ${p.patient_name || '—'}<br>Age: ${p.patient_age || '—'} ${p.patient_contact ? '· ' + p.patient_contact : ''}</div><div><strong>Doctor:</strong> Dr. ${p.doctor_name || '—'}</div></div>
+        ${p.diagnosis ? `<p><strong>Diagnosis:</strong> ${p.diagnosis}</p>` : ''}
+        <h3>Medicines</h3>
+        <table><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Morning</th><th>Day</th><th>Night</th><th>Meal</th></tr>${medsRows}</table>
+        ${p.instructions ? `<p><strong>Instructions:</strong> ${p.instructions}</p>` : ''}
+        <div class="footer"><span>Generated by Vanshi Care</span><span>Doctor's Signature: ____________________</span></div>
+      </body></html>`;
+      const w = window.open('', '_blank');
+      w.document.write(html);
+      w.document.close();
+      w.setTimeout(() => { w.print(); }, 500);
+    }
+
+    // share via email
+    function buildEmailLink(p) {
+      const contact = p.patient_contact || '';
+      const email = contact.includes('@') ? contact : '';
+      const subj = encodeURIComponent(`Your Prescription from Dr. ${p.doctor_name} - Vanshi Care`);
+      const medsText = (p.medicines || []).map((m, i) => `${i + 1}. ${m.name}${m.dose ? ' (' + m.dose + ')' : ''}  —  ${[m.morning ? 'Morning' : '', m.day ? 'Day' : '', m.night ? 'Night' : ''].filter(Boolean).join(', ') || 'As needed'}  —  ${m.meal || 'Before Meal'}`).join('%0A');
+      const body = encodeURIComponent(
+        `Dear ${p.patient_name},
+
+Here is your prescription from Vanshi Care.
+
+Doctor: Dr. ${p.doctor_name}
+Date: ${p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'}
+${p.diagnosis ? 'Diagnosis: ' + p.diagnosis : ''}
+
+Medicines:
+`) + medsText + encodeURIComponent(`
+${p.instructions ? '\nInstructions: ' + p.instructions : ''}
+
+— Vanshi Care Healthcare Management System`);
+      return `mailto:${email}?subject=${subj}&body=${body}`;
+    }
+
+    // share via whatsapp
+    function buildWhatsAppLink(p) {
+      const contact = p.patient_contact || '';
+      const phone = contact.replace(/[^0-9+]/g, '');
+      const medsText = (p.medicines || []).map((m, i) => `${i + 1}. *${m.name}*${m.dose ? ' (' + m.dose + ')' : ''} — ${[m.morning ? 'Morning' : '', m.day ? 'Day' : '', m.night ? 'Night' : ''].filter(Boolean).join(', ') || 'As needed'} — ${m.meal || 'Before Meal'}`).join('%0A');
+      const text = encodeURIComponent(
+        `🏥 *Vanshi Care — Prescription*
+
+👤 Patient: ${p.patient_name}
+👨‍⚕️ Doctor: Dr. ${p.doctor_name}
+📅 Date: ${p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN') : '—'}
+${p.diagnosis ? '🔬 Diagnosis: ' + p.diagnosis : ''}
+
+💊 *Medicines:*
+`) + medsText + encodeURIComponent(`
+${p.instructions ? '\n📝 *Instructions:* ' + p.instructions : ''}
+
+_Generated by Vanshi Care_`);
+      return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+    }
+
+    function addMed() {
+      const d = document.createElement('div'); d.className = 'med-input-row';
+      d.innerHTML = `<input placeholder="Medicine name *" class="m-name"><input placeholder="Dose" class="m-dose"><label class="chk-lbl"><input type="checkbox" class="m-m"> M</label><label class="chk-lbl"><input type="checkbox" class="m-d"> D</label><label class="chk-lbl"><input type="checkbox" class="m-n"> N</label><select class="m-meal"><option>Before Meal</option><option>After Meal</option><option>With Meal</option><option>Empty Stomach</option></select><button class="btn btn-icon btn-danger" onclick="this.parentElement.remove()" style="padding:6px;"><i class="fas fa-times"></i></button>`;
+      document.getElementById('medRows').appendChild(d);
+    }
+
+    async function savePresc() {
+      const err = document.getElementById('pErr'); err.style.display = 'none';
+      const pn = document.getElementById('pPN').value.trim();
+      if (!pn) { err.textContent = 'Patient name is required'; err.style.display = 'block'; return; }
+      const meds = Array.from(document.querySelectorAll('.med-input-row')).map(r => ({ name: r.querySelector('.m-name').value.trim(), dose: r.querySelector('.m-dose').value.trim(), morning: r.querySelector('.m-m').checked, day: r.querySelector('.m-d').checked, night: r.querySelector('.m-n').checked, meal: r.querySelector('.m-meal').value })).filter(m => m.name);
+      const data = {
+        patient_name: pn,
+        patient_age: document.getElementById('pPA').value,
+        patient_contact: document.getElementById('pPC').value.trim(),
+        patient_id: document.getElementById('pPID').value || null,
+        diagnosis: document.getElementById('pDiag').value.trim(),
+        instructions: document.getElementById('pInstr').value.trim(),
+        medicines: meds
+      };
+      const btn = document.getElementById('pSave'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try { await addPrescription(data); closeM('pModal'); document.getElementById('medRows').innerHTML = ''; load(); }
+      catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+      finally { btn.disabled = false; btn.innerHTML = 'Create Prescription'; }
+    }
+
+    async function delP(id) { if (!confirm('Delete this prescription?')) return; try { await deletePrescription(id); load(); } catch (e) { alert(e.message); } }
+
+    function openM(id) { document.getElementById(id).classList.add('open'); }
+    function closeM(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }));
+
+    document.getElementById('pModal').addEventListener('transitionend', function () { if (this.classList.contains('open') && !document.querySelectorAll('.med-input-row').length) addMed(); }, { once: false });
+    load();
+  </script>
+</body>
+
+</html>

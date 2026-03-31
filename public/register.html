@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .wrap {
+      display: flex;
+      width: 900px;
+      max-width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    }
+
+    .left {
+      width: 34%;
+      background: linear-gradient(150deg, #060d24, #0d1b45);
+      padding: 52px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left::before {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, .16), transparent 70%);
+      top: -70px;
+      right: -50px;
+    }
+
+    .l-brand {
+      position: relative;
+      z-index: 1;
+    }
+
+    .l-brand .ico {
+      font-size: 38px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .l-brand h1 {
+      font-family: var(--font-h);
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .l-brand p {
+      color: rgba(255, 255, 255, .5);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .step-n {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .step p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, .55);
+      padding-top: 2px;
+    }
+
+    .right {
+      flex: 1;
+      padding: 40px 44px;
+      background: var(--card);
+    }
+
+    .right h2 {
+      font-family: var(--font-h);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .right .sub {
+      color: var(--txt-m);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .inp-w {
+      position: relative;
+    }
+
+    .inp-w i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--txt-m);
+      font-size: 13px;
+    }
+
+    .inp-w input,
+    .inp-w select {
+      padding-left: 37px;
+    }
+
+    .reg-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-sm);
+      font-family: var(--font-b);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, .3);
+      transition: var(--tr);
+      margin-top: 4px;
+    }
+
+    .reg-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .reg-btn:disabled {
+      opacity: .7;
+      cursor: not-allowed;
+    }
+
+    .sw {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--txt-m);
+    }
+
+    .sw a {
+      color: var(--sky);
+      font-weight: 600;
+    }
+
+    @media(max-width:660px) {
+      .wrap {
+        flex-direction: column;
+      }
+
+      .left {
+        width: 100%;
+        padding: 22px;
+      }
+
+      .right {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <a href="#" onclick="window.history.back();return false;" class="back-btn-float"><i class="fas fa-arrow-left"></i>
+    Back</a>
+
+  <div class="wrap">
+    <div class="left">
+      <div class="l-brand">
+        <span class="ico">🏥</span>
+        <h1>Vanshi Care</h1>
+        <p>Join the intelligent healthcare platform. Get started in seconds.</p>
+        <div class="step">
+          <div class="step-n">1</div>
+          <p>Fill your details and pick a role</p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <p>Account is created instantly</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <p>Access your personalized dashboard</p>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <h2>Create Account</h2>
+      <p class="sub">Register on Vanshi Care Healthcare Management System</p>
+      <div class="alert err" id="err"></div>
+      <div class="g2">
+        <div class="fgrp"><label>Full Name *</label>
+          <div class="inp-w"><i class="fas fa-user"></i><input id="name" type="text" placeholder="Enter Name"></div>
+        </div>
+        <div class="fgrp"><label>Email *</label>
+          <div class="inp-w"><i class="fas fa-envelope"></i><input id="email" type="email" placeholder="Enter Email">
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Password * (min 6)</label>
+          <div class="inp-w"><i class="fas fa-lock"></i><input id="pass" type="password" placeholder="Min 6 characters">
+          </div>
+        </div>
+        <div class="fgrp"><label>Confirm Password *</label>
+          <div class="inp-w"><i class="fas fa-lock"></i><input id="pass2" type="password" placeholder="Repeat password">
+          </div>
+        </div>
+      </div>
+      <div class="fgrp"><label>Role *</label>
+        <div class="inp-w"><i class="fas fa-id-badge"></i>
+          <select id="role" onchange="checkRole()">
+            <option value="">— Select Role —</option>
+            <option value="user">Patient</option>
+            <option value="doctor">Doctor</option>
+            <option value="receptionist">Receptionist</option>
+          </select>
+        </div>
+      </div>
+      <div class="fgrp" id="specRow" style="display:none;"><label>Specialty *</label>
+        <div class="inp-w"><i class="fas fa-stethoscope"></i><input id="spec" placeholder="Cardiology, Dentistry...">
+        </div>
+      </div>
+      <div class="fgrp" id="accessCodeRow" style="display:none;"><label>Admin Access Code * <span
+            style="font-size:11px;color:var(--txt-m);font-weight:normal;">(Required for staff)</span></label>
+        <div class="inp-w"><i class="fas fa-key"></i><input id="accessCode" placeholder="XXXX-XXX-XXX">
+        </div>
+      </div>
+      <button class="reg-btn" id="btn" onclick="doRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <p class="sw">Already have an account? <a href="login.html">Sign in</a></p>
+    </div>
+  </div>
+
+  <script src="api.js?v=3"></script>
+  <script>
+    (() => { const t = localStorage.getItem('ch_theme') || 'dark'; document.body.className = t; })();
+    function toggleTheme() { const b = document.body; const n = b.classList.contains('dark') ? 'light' : 'dark'; b.classList.remove('dark', 'light'); b.classList.add(n); localStorage.setItem('ch_theme', n); }
+    window.addEventListener('storage', e => { if (e.key === 'ch_theme' && e.newValue) { document.body.classList.remove('dark', 'light'); document.body.classList.add(e.newValue); } });
+    function checkRole() {
+      var r = document.getElementById('role').value;
+      document.getElementById('specRow').style.display = r === 'doctor' ? 'block' : 'none';
+      document.getElementById('accessCodeRow').style.display = (r === 'doctor' || r === 'receptionist') ? 'block' : 'none';
+    }
+    async function doRegister() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('pass').value;
+      const pass2 = document.getElementById('pass2').value;
+      const role = document.getElementById('role').value;
+      const spec = document.getElementById('spec').value.trim();
+      const code = document.getElementById('accessCode').value.trim().toUpperCase();
+      const err = document.getElementById('err'); err.style.display = 'none';
+      if (!name) { err.textContent = 'Full Name is required.'; err.style.display = 'block'; return; }
+      if (name.length < 3) { err.textContent = 'Full Name must be at least 3 characters.'; err.style.display = 'block'; return; }
+      if (!email) { err.textContent = 'Email address is required.'; err.style.display = 'block'; return; }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) { err.textContent = 'Please enter a valid email address.'; err.style.display = 'block'; return; }
+      if (!pass) { err.textContent = 'Password is required.'; err.style.display = 'block'; return; }
+      if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.style.display = 'block'; return; }
+      if (!pass2) { err.textContent = 'Please confirm your password.'; err.style.display = 'block'; return; }
+      if (pass !== pass2) { err.textContent = 'Passwords do not match.'; err.style.display = 'block'; return; }
+      if (!role) { err.textContent = 'Please select a role.'; err.style.display = 'block'; return; }
+      if (role === 'doctor' && !spec) { err.textContent = 'Specialty is required for doctors.'; err.style.display = 'block'; return; }
+      if ((role === 'doctor' || role === 'receptionist') && !code) { err.textContent = 'Admin access code is required for ' + role + '.'; err.style.display = 'block'; return; }
+
+      const btn = document.getElementById('btn'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+      try { const d = await registerUser(name, email, pass, role, spec, code); redirectByRole(d.user.role); }
+      catch (e) { err.textContent = e.message; err.style.display = 'block'; btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account'; }
+    }
+  </script>
+</body>
+
+</html>

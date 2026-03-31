@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Appointments · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Appointments</h1>
+          <p class="ph-sub">Book and manage appointments</p>
+        </div><button class="btn btn-primary" onclick="openM('bookModal')"><i class="fas fa-plus"></i> Book
+          Appointment</button>
+      </div>
+      <div class="flex gap-8 mb-20" id="tabs"></div>
+      <div class="card">
+        <div id="tbl">
+          <div class="loader">
+            <div class="spin"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="bookModal">
+    <div class="modal">
+      <div class="modal-hd">
+        <h3>Book Appointment</h3><button class="modal-x" onclick="closeM('bookModal')">×</button>
+      </div>
+      <div class="alert err" id="bErr"></div>
+      <div class="g3">
+        <div class="fgrp"><label>Patient Name *</label><input id="bP" placeholder="Full name"></div>
+        <div class="fgrp"><label>Patient Mobile *</label><input id="bM" placeholder="Phone Number"></div>
+        <div class="fgrp"><label>Patient Email</label><input id="bE" type="email" placeholder="email@example.com"></div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Doctor *</label>
+          <select id="bD">
+            <option value="">Loading doctors...</option>
+          </select>
+        </div>
+        <div class="fgrp"><label>Specialty</label><input id="bS" placeholder="Cardiology, etc."></div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Date *</label><input type="date" id="bDt"></div>
+        <div class="fgrp"><label>Time *</label><input type="time" id="bT"></div>
+      </div>
+      <div class="fgrp"><label>Reason</label><textarea id="bR" rows="3"
+          placeholder="Describe symptoms or reason for visit..."></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-outline" onclick="closeM('bookModal')">Cancel</button>
+        <button class="btn btn-primary" id="bookBtn" onclick="doBook()">Book Appointment</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="stModal">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-hd">
+        <h3>Update Status</h3><button class="modal-x" onclick="closeM('stModal')">×</button>
+      </div>
+      <p style="color:var(--txt-m);font-size:13.5px;margin-bottom:14px;">Select new status for this appointment:</p>
+      <div style="display:grid;gap:8px;">
+        <button class="btn btn-success" onclick="setStatus('Confirmed')"><i class="fas fa-check"></i> Confirmed</button>
+        <button class="btn btn-outline" onclick="setStatus('Pending')"
+          style="color:var(--yellow);border-color:rgba(250,204,21,.3);"><i class="fas fa-clock"></i> Pending</button>
+        <button class="btn btn-outline" onclick="setStatus('Completed')"
+          style="color:var(--sky);border-color:rgba(56,189,248,.3);"><i class="fas fa-check-double"></i>
+          Completed</button>
+        <button class="btn btn-danger" onclick="setStatus('Rejected')"><i class="fas fa-times"></i> Rejected</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('appointments.html');
+    let appts = [], filt = 'all', stId = null;
+    const user = getUser();
+    const mgr = ['admin', 'doctor', 'receptionist'].includes(user.role);
+    const TABS = ['all', 'Pending', 'Confirmed', 'Completed', 'Rejected'];
+
+    document.getElementById('tabs').innerHTML = TABS.map(t => `<button class="btn btn-sm ${t === 'all' ? 'btn-primary' : 'btn-outline'}" id="tab-${t}" onclick="setFilt('${t}')">${t === 'all' ? 'All' : t}</button>`).join('');
+
+    // socket.io for real-time updates
+    try {
+      const HOST = window.location.hostname;
+      // Tell Socket.io to only try connecting briefly, so it doesn't freeze the app if blocked
+      const socket = io('http://localhost:5000/', {
+        reconnectionAttempts: 3,
+        timeout: 2000
+      });
+
+      socket.on("connect", () => {
+        socket.emit("joinRoom", user.role);
+        if (user.role === "user") socket.emit("joinRoom", `user_${user.id}`);
+        if (user.role === "doctor") socket.emit("joinRoom", `doctor_${user.id}`);
+      });
+
+      socket.on("appointmentUpdate", (updatedAppt) => {
+        const idx = appts.findIndex(a => a.id === updatedAppt.id);
+        if (idx !== -1) {
+          appts[idx] = updatedAppt;
+        } else {
+          appts.unshift(updatedAppt);
+        }
+        renderFilt();
+      });
+    } catch (err) {
+      console.warn("Real-time sockets disabled or blocked by network:", err);
+    }
+
+    // load data now
+    load();
+
+    async function load() {
+      // 1. Immediately render cached data if it exists for zero-latency feel
+      const cached = sessionStorage.getItem('cached_appts');
+      if (cached) {
+        appts = JSON.parse(cached);
+        renderFilt();
+      } else {
+        document.getElementById('tbl').innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      }
+
+      // 2. Fetch fresh data in the background
+      try {
+        appts = await getAppointments();
+        sessionStorage.setItem('cached_appts', JSON.stringify(appts)); // Save for next load
+        renderFilt();
+      }
+      catch (e) {
+        document.getElementById('tbl').innerHTML = `<div class="empty"><i class="fas fa-calendar-times"></i><p>${e.message}</p></div>`;
+      }
+    }
+
+    // Load available doctors for the dropdown
+    async function loadDoctors() {
+      try {
+        const docs = await getPublicDoctors();
+        const sel = document.getElementById('bD');
+        if (!docs || docs.length === 0) {
+          sel.innerHTML = '<option value="">No doctors available</option>';
+          return;
+        }
+        let html = '<option value="">Select a Doctor...</option>';
+        docs.forEach(d => {
+          html += `<option value="${d.id}" data-name="${d.name}" data-spec="${d.specialty}">${d.name} (${d.specialty || 'General'})</option>`;
+        });
+        sel.innerHTML = html;
+        
+        // Auto-fill specialty when doctor is selected
+        sel.addEventListener('change', function() {
+          const opt = this.options[this.selectedIndex];
+          if(opt && opt.value) {
+            document.getElementById('bS').value = opt.getAttribute('data-spec') || '';
+          } else {
+            document.getElementById('bS').value = '';
+          }
+        });
+      } catch (e) {
+        console.warn("Failed to load doctors:", e);
+      }
+    }
+    loadDoctors();
+
+    function setFilt(f) {
+      filt = f;
+      TABS.forEach(t => { const b = document.getElementById(`tab-${t}`); if (b) b.className = `btn btn-sm ${t === f ? 'btn-primary' : 'btn-outline'}`; });
+      renderFilt();
+    }
+    function renderFilt() { const list = filt === 'all' ? appts : appts.filter(a => a.status === filt); render(list); }
+
+    function render(list) {
+      const el = document.getElementById('tbl');
+      if (!list.length) { el.innerHTML = '<div class="empty"><i class="fas fa-calendar-check"></i><p>No appointments found</p></div>'; return; }
+      el.innerHTML = `<div class="tbl-wrap"><table>
+    <thead><tr><th>Patient</th><th>Doctor</th><th>Specialty</th><th>Date & Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${list.map(a => `<tr>
+      <td><div style="font-weight:600;">${a.patient_name || '—'}</div><div style="font-size:12px;color:var(--txt-m);">${a.patient_email || ''}</div></td>
+      <td>${a.doctor || '—'}</td>
+      <td>${a.specialty || '—'}</td>
+      <td><div>${a.date || '—'}</div><div style="font-size:12px;color:var(--txt-m);">${a.time || ''}</div></td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.reason || '—'}</td>
+      <td><span class="badge b-${(a.status || 'pending').toLowerCase()}">${a.status || 'Pending'}</span></td>
+      <td><div class="flex gap-8">
+        ${mgr ? `<button class="btn btn-sm btn-outline btn-icon" onclick="openSt(${a.id})" title="Change Status"><i class="fas fa-edit"></i></button>` : ''}
+        <button class="btn btn-sm btn-danger btn-icon" onclick="delA(${a.id})" title="Delete"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+    }
+
+    async function doBook() {
+      const err = document.getElementById('bErr'); err.style.display = 'none';
+      const docSelect = document.getElementById('bD');
+      const docOpt = docSelect.options[docSelect.selectedIndex];
+      const docId = docSelect.value;
+      const docName = docOpt && docId ? docOpt.getAttribute('data-name') : '';
+
+      const data = {
+        patient_name: document.getElementById('bP').value.trim(),
+        patient_email: document.getElementById('bE').value.trim(),
+        patient_mobile: document.getElementById('bM').value.trim(),
+        doctor: docName,
+        doctor_id: docId ? parseInt(docId) : null,
+        specialty: document.getElementById('bS').value.trim(),
+        date: document.getElementById('bDt').value,
+        time: document.getElementById('bT').value,
+        reason: document.getElementById('bR').value.trim()
+      };
+      if (!data.patient_name || !data.patient_mobile || !data.doctor || !data.date || !data.time) {
+        err.textContent = 'Please fill Patient Name, Mobile, Doctor, Date and Time';
+        err.style.display = 'block';
+        return;
+      }
+      const btn = document.getElementById('bookBtn'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try { await bookAppointment(data); closeM('bookModal');['bP', 'bM', 'bE', 'bD', 'bS', 'bDt', 'bT', 'bR'].forEach(i => document.getElementById(i).value = ''); load(); }
+      catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+      finally { btn.disabled = false; btn.innerHTML = 'Book Appointment'; }
+    }
+
+    function openSt(id) { stId = id; openM('stModal'); }
+    async function setStatus(s) { if (!stId) return; try { await updateAppointmentStatus(stId, s); closeM('stModal'); load(); } catch (e) { alert(e.message); } }
+    async function delA(id) { if (!confirm('Delete this appointment?')) return; try { await deleteAppointment(id); load(); } catch (e) { alert(e.message); } }
+
+    function openM(id) { document.getElementById(id).classList.add('open'); }
+    function closeM(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }));
+  </script>
+</body>
+
+</html>

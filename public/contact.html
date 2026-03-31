@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Contact Us · Vanshi Care</title>
+    <meta name="description" content="Contact Vanshi Care - get in touch with our team for any help or feedback.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .contact-hero {
+            text-align: center;
+            padding: 48px 20px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-hero::before {
+            content: '';
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, .1), transparent 70%);
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .contact-hero-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #fff;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, .3);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .contact-hero h1 {
+            font-family: var(--font-h);
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .contact-hero h1 span {
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .contact-hero p {
+            font-size: 15px;
+            color: var(--txt-m);
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.65;
+        }
+
+        /* Contact info cards */
+        .contact-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .contact-info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            text-align: center;
+            transition: var(--tr);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--sky), var(--indigo));
+            opacity: 0;
+            transition: var(--tr);
+        }
+
+        .contact-info-card:hover {
+            border-color: var(--sky);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+        }
+
+        .contact-info-card:hover::before {
+            opacity: 1;
+        }
+
+        .contact-info-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 auto 14px;
+        }
+
+        .contact-info-card h3 {
+            font-family: var(--font-h);
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .contact-info-card p {
+            font-size: 13px;
+            color: var(--txt-m);
+            line-height: 1.55;
+        }
+
+        .contact-info-card a {
+            color: var(--sky);
+            font-weight: 500;
+            transition: var(--tr);
+        }
+
+        .contact-info-card a:hover {
+            text-decoration: underline;
+        }
+
+        /* Form layout */
+        .contact-form-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .contact-form-wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .contact-form {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 28px;
+        }
+
+        .contact-form h2 {
+            font-family: var(--font-h);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .contact-form .form-sub {
+            font-size: 13px;
+            color: var(--txt-m);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .contact-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-success {
+            display: none;
+            text-align: center;
+            padding: 32px 20px;
+        }
+
+        .form-success i {
+            font-size: 48px;
+            color: var(--green);
+            margin-bottom: 14px;
+        }
+
+        .form-success h3 {
+            font-family: var(--font-h);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .form-success p {
+            font-size: 13.5px;
+            color: var(--txt-m);
+            line-height: 1.6;
+        }
+
+        /* Clinic hours sidebar */
+        .contact-hours {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 28px;
+        }
+
+        .contact-hours h2 {
+            font-family: var(--font-h);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-hours h2 i {
+            color: var(--sky);
+        }
+
+        .hours-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .hours-row:last-child {
+            border-bottom: none;
+        }
+
+        .hours-day {
+            font-weight: 600;
+        }
+
+        .hours-time {
+            color: var(--txt-m);
+        }
+
+        .hours-note {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: var(--r);
+            background: rgba(56, 189, 248, .06);
+            border: 1px solid rgba(56, 189, 248, .12);
+        }
+
+        .hours-note p {
+            font-size: 12.5px;
+            color: var(--txt-m);
+            line-height: 1.6;
+        }
+
+        .hours-note i {
+            color: var(--sky);
+            margin-right: 6px;
+        }
+
+        /* Location card */
+        .contact-map {
+            margin-top: 32px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .map-placeholder {
+            height: 200px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, .05), rgba(99, 102, 241, .05));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--txt-m);
+        }
+
+        .map-placeholder i {
+            font-size: 36px;
+            color: var(--sky);
+            opacity: .6;
+        }
+
+        .map-placeholder p {
+            font-size: 13px;
+        }
+
+        .map-address {
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .map-address i {
+            color: var(--sky);
+            font-size: 18px;
+        }
+
+        .map-address div h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .map-address div p {
+            font-size: 12.5px;
+            color: var(--txt-m);
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <a href="home.html" class="back-btn-float"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+
+    <div style="max-width:900px;margin:0 auto;padding:20px 28px 60px;">
+
+        <!-- Hero -->
+        <div class="contact-hero">
+            <div class="contact-hero-icon"><i class="fas fa-headset"></i></div>
+            <h1>Get in <span>Touch</span></h1>
+            <p>Got a question, found a bug, or just want to say something? We'd love to hear from you. Drop us a message
+                and we'll try our best to get back quickly.</p>
+        </div>
+
+        <!-- Contact info cards -->
+        <div class="contact-info-grid">
+            <div class="contact-info-card">
+                <div class="contact-info-icon ic-blue"><i class="fas fa-envelope"></i></div>
+                <h3>Email</h3>
+                <p><a href="mailto:vanshicare@gmail.com">vanshicare@gmail.com</a></p>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon ic-green"><i class="fas fa-phone-alt"></i></div>
+                <h3>Phone</h3>
+                <p><a href="tel:+9766672922">+91 9766672922</a></p>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon ic-purple"><i class="fab fa-whatsapp"></i></div>
+                <h3>WhatsApp</h3>
+                <p><a href="https://wa.me/9766672922" target="_blank">+91 9766672922</a></p>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon ic-orange"><i class="fas fa-map-marker-alt"></i></div>
+                <h3>Our Office</h3>
+                <p>Anjur Phata, Oswal Wadi<br>Bhiwandi, Maharashtra</p>
+            </div>
+        </div>
+
+        <!-- Form + hours -->
+        <div class="contact-form-wrap">
+            <div class="contact-form">
+                <div id="formContent">
+                    <h2>Write to us</h2>
+                    <p class="form-sub">Fill out this form and we'll get back to you within a day or two.</p>
+                    <div class="form-row">
+                        <div class="fgrp">
+                            <label>Your Name</label>
+                            <input type="text" id="cName" placeholder="e.g. Shravan">
+                        </div>
+                        <div class="fgrp">
+                            <label>Email</label>
+                            <input type="email" id="cEmail" placeholder="you@email.com">
+                        </div>
+                    </div>
+                    <div class="fgrp">
+                        <label>What is this about?</label>
+                        <select id="cSubject">
+                            <option value="">-- Pick a topic --</option>
+                            <option value="general">General Question</option>
+                            <option value="technical">Something Isn't Working</option>
+                            <option value="appointments">Appointment Issue</option>
+                            <option value="feedback">Feedback / Suggestion</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="fgrp">
+                        <label>Your Message</label>
+                        <textarea id="cMessage" placeholder="Tell us what's on your mind..."></textarea>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;">
+                        <button class="btn btn-primary" onclick="submitContact()"><i class="fas fa-paper-plane"></i>
+                            Send</button>
+                    </div>
+                </div>
+                <div class="form-success" id="formSuccess">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Got it!</h3>
+                    <p>Thanks for reaching out. We've received your message and will reply soon. Hang tight!</p>
+                    <button class="btn btn-outline" style="margin-top:16px;" onclick="resetForm()"><i
+                            class="fas fa-redo"></i> Send Another</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="contact-hours">
+                    <h2><i class="fas fa-clock"></i> Clinic Hours</h2>
+                    <div class="hours-row"><span class="hours-day">Mon – Fri</span><span class="hours-time">8:00 AM –
+                            8:00 PM</span></div>
+                    <div class="hours-row"><span class="hours-day">Saturday</span><span class="hours-time">9:00 AM –
+                            5:00 PM</span></div>
+                    <div class="hours-row"><span class="hours-day">Sunday</span><span class="hours-time">Closed</span>
+                    </div>
+                    <div class="hours-note">
+                        <p><i class="fas fa-info-circle"></i> For emergencies, our helpline is available round the clock
+                            don't hesitate to call anytime.</p>
+                    </div>
+                </div>
+
+                <div class="contact-map">
+                    <iframe width="100%" height="250" frameborder="0" style="border:0; background: var(--card);"
+                        src="https://maps.google.com/maps?q=N+N+child+Care,+Anjurphata,+bhiwandi&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <div class="map-address">
+                        <i class="fas fa-location-dot"></i>
+                        <div>
+                            <h4>Vanshi Care Office</h4>
+                            <p>Anjur Phata, Oswal Wadi, Bhiwandi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js?v=3"></script>
+    <script>
+        // theme setup
+        (() => { const t = localStorage.getItem('ch_theme') || 'dark'; document.body.className = t; })();
+        function toggleTheme() {
+            const b = document.body;
+            const next = b.classList.contains('dark') ? 'light' : 'dark';
+            b.classList.remove('dark', 'light');
+            b.classList.add(next);
+            localStorage.setItem('ch_theme', next);
+        }
+
+        // handling form submit
+        function submitContact() {
+            const name = document.getElementById('cName').value.trim();
+            const email = document.getElementById('cEmail').value.trim();
+            const subject = document.getElementById('cSubject').value;
+            const message = document.getElementById('cMessage').value.trim();
+
+            // basic validation
+            if (!name || !email || !subject || !message) {
+                alert('Please fill all the fields first.');
+                return;
+            }
+            if (!/\S+@\S+\.\S+/.test(email)) {
+                alert('That email doesn\'t look right. Please check it.');
+                return;
+            }
+
+            // showing success (no backend for this yet)
+            document.getElementById('formContent').style.display = 'none';
+            document.getElementById('formSuccess').style.display = 'block';
+        }
+
+        // resetting form to send another message
+        function resetForm() {
+            document.getElementById('cName').value = '';
+            document.getElementById('cEmail').value = '';
+            document.getElementById('cSubject').value = '';
+            document.getElementById('cMessage').value = '';
+            document.getElementById('formContent').style.display = 'block';
+            document.getElementById('formSuccess').style.display = 'none';
+        }
+
+        // load animation for the cards
+        document.querySelectorAll('.contact-info-card, .contact-form, .contact-hours, .contact-map').forEach((el, i) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(16px)';
+            el.style.transition = `opacity .5s ease ${i * 0.08}s, transform .5s ease ${i * 0.08}s`;
+            requestAnimationFrame(() => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+
+</html>

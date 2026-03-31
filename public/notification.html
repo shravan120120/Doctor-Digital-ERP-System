@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Notifications · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Notifications</h1>
+          <p class="ph-sub">Your alerts and system updates</p>
+        </div><button class="btn btn-primary" onclick="doMarkRead()"><i class="fas fa-check-double"></i> Mark All
+          Read</button>
+      </div>
+      <div id="notifs">
+        <div class="loader">
+          <div class="spin"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="api.js?v=4"></script>
+  <script src="sidebar.js?v=4"></script>
+  <script>
+    initPage('notification.html');
+
+    // loading notifications
+    async function load() {
+      var el = document.getElementById('notifs');
+      el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      try {
+        var ns = await getNotifications();
+        if (ns.length === 0) {
+          el.innerHTML = '<div class="empty"><i class="fas fa-bell-slash"></i><p>No notifications yet</p></div>';
+          return;
+        }
+        // building html for each notification
+        var html = '';
+        for (var i = 0; i < ns.length; i++) {
+          var n = ns[i];
+          var cls = 'notif-item';
+          if (!n.is_read) {
+            cls = cls + ' unread';
+          }
+          var icon = n.icon || 'fa-bell';
+          var title = n.title || 'Notification';
+          var msg = n.message || '';
+          var time = '—';
+          if (n.created_at) {
+            time = new Date(n.created_at).toLocaleString('en-IN');
+          }
+
+          html = html + '<div class="' + cls + '">';
+          html = html + '<div class="notif-ic"><i class="fas ' + icon + '"></i></div>';
+          html = html + '<div style="flex:1;">';
+          html = html + '<div class="notif-title">' + title + '</div>';
+          html = html + '<div class="notif-msg">' + msg + '</div>';
+          html = html + '<div class="notif-time"><i class="fas fa-clock"></i> ' + time + '</div>';
+          html = html + '</div>';
+          if (!n.is_read) {
+            html = html + '<span style="width:7px;height:7px;border-radius:50%;background:var(--sky);flex-shrink:0;align-self:center;"></span>';
+          }
+          html = html + '</div>';
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = '<div class="empty"><i class="fas fa-exclamation"></i><p>' + e.message + '</p></div>';
+      }
+    }
+
+    // mark all as read
+    async function doMarkRead() {
+      try {
+        await markNotificationsRead();
+        load();
+      } catch (e) {
+        alert('Failed');
+      }
+    }
+
+    load();
+  </script>
+</body>
+
+</html>

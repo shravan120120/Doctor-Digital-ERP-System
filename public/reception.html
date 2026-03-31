@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reception · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Reception Desk</h1>
+          <p class="ph-sub">Manage appointments and walk-ins</p>
+        </div><a href="appointments.html" class="btn btn-primary"><i class="fas fa-plus"></i> New Appointment</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-ic ic-yellow"><i class="fas fa-hourglass-half"></i></div>
+          <div>
+            <div class="stat-val" id="sPend">—</div>
+            <div class="stat-lbl">Pending Approval</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ic ic-green"><i class="fas fa-calendar-check"></i></div>
+          <div>
+            <div class="stat-val" id="sConf">—</div>
+            <div class="stat-lbl">Confirmed Today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ic ic-blue"><i class="fas fa-user-injured"></i></div>
+          <div>
+            <div class="stat-val" id="sPat">—</div>
+            <div class="stat-lbl">Total Patients</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ic ic-red"><i class="fas fa-envelope"></i></div>
+          <div>
+            <div class="stat-val" id="sMsg">—</div>
+            <div class="stat-lbl">Unread Messages</div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-20">
+        <div class="flex-b mb-12">
+          <h3 style="font-family:var(--font-h);font-size:15px;">Pending Appointments</h3><a href="appointments.html"
+            style="color:var(--sky);font-size:13px;">View all →</a>
+        </div>
+        <div id="pendList">
+          <div class="loader">
+            <div class="spin"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <h3 style="font-family:var(--font-h);font-size:15px;margin-bottom:14px;">Quick Actions</h3>
+          <div style="display:grid;gap:9px;">
+            <a href="patients.html" class="btn btn-outline"><i class="fas fa-user-plus"></i> Add Patient</a>
+            <a href="search.html" class="btn btn-outline"><i class="fas fa-search"></i> Search Patient</a>
+            <a href="prescriptions.html" class="btn btn-outline"><i class="fas fa-prescription"></i> Prescriptions</a>
+            <a href="messages.html" class="btn btn-outline"><i class="fas fa-envelope"></i> Messages</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-family:var(--font-h);font-size:15px;margin-bottom:14px;">Today's Schedule</h3>
+          <div id="todaySch">
+            <div class="loader">
+              <div class="spin"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('reception.html', 'receptionist');
+    async function load() {
+      try {
+        const [appts, patients, unread, sched] = await Promise.all([getAppointments(), getPatients(), getUnreadCount(), getSchedule()]);
+        const today = new Date().toISOString().split('T')[0];
+        const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+        document.getElementById('sPend').textContent = appts.filter(a => a.status === 'Pending').length;
+        document.getElementById('sConf').textContent = appts.filter(a => a.status === 'Confirmed' && a.date === today).length;
+        document.getElementById('sPat').textContent = patients.length;
+        document.getElementById('sMsg').textContent = unread.unread || 0;
+        const pend = appts.filter(a => a.status === 'Pending');
+        const pl = document.getElementById('pendList');
+        if (!pend.length) { pl.innerHTML = '<div class="empty" style="padding:16px;"><i class="fas fa-check"></i><p>No pending appointments</p></div>'; }
+        else { pl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Actions</th></tr></thead><tbody>${pend.slice(0, 8).map(a => `<tr><td><strong>${a.patient_name || '—'}</strong></td><td>${a.doctor || '—'}</td><td>${a.date || '—'} ${a.time || ''}</td><td><div class="flex gap-8"><button class="btn btn-sm btn-success" onclick="conf(${a.id})"><i class="fas fa-check"></i> Confirm</button><button class="btn btn-sm btn-danger" onclick="rej(${a.id})"><i class="fas fa-times"></i></button></div></td></tr>`).join('')}</tbody></table></div>`; }
+        const ts = sched.filter(s => s.day === todayName);
+        const tEl = document.getElementById('todaySch');
+        if (!ts.length) { tEl.innerHTML = `<div style="color:var(--txt-m);font-size:13px;">No doctors scheduled for ${todayName}</div>`; }
+        else { tEl.innerHTML = ts.map(s => `<div class="sch-card"><div><div style="font-weight:600;">${s.doctor_name}</div><div style="font-size:13px;color:var(--txt-m);">${s.start_time} – ${s.end_time}</div></div><span class="badge b-confirmed">${s.mode || 'OPD'}</span></div>`).join(''); }
+      } catch (e) { console.error(e); }
+    }
+    async function conf(id) { try { await updateAppointmentStatus(id, 'Confirmed'); load(); } catch (e) { alert(e.message); } }
+    async function rej(id) { if (!confirm('Reject this appointment?')) return; try { await updateAppointmentStatus(id, 'Rejected'); load(); } catch (e) { alert(e.message); } }
+    load();
+  </script>
+</body>
+
+</html>

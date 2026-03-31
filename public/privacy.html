@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Privacy Policy · Vanshi Care</title>
+    <meta name="description" content="Vanshi Care Privacy Policy - how we handle your data.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .priv-hero {
+            text-align: center;
+            padding: 48px 20px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .priv-hero::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, .1), transparent 70%);
+            top: -120px;
+            right: -60px;
+            pointer-events: none;
+        }
+
+        .priv-hero-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #fff;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, .3);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .priv-hero h1 {
+            font-family: var(--font-h);
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .priv-hero h1 span {
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .priv-hero p {
+            font-size: 15px;
+            color: var(--txt-m);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.65;
+        }
+
+        .priv-updated {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            padding: 5px 14px;
+            border-radius: 30px;
+            background: rgba(56, 189, 248, .06);
+            border: 1px solid rgba(56, 189, 248, .15);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sky);
+        }
+
+        /* table of contents */
+        .priv-toc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+        }
+
+        .priv-toc h3 {
+            font-family: var(--font-h);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .priv-toc h3 i {
+            color: var(--sky);
+        }
+
+        .priv-toc ol {
+            list-style: none;
+            counter-reset: toc;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 24px;
+        }
+
+        @media (max-width: 600px) {
+            .priv-toc ol {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .priv-toc li {
+            counter-increment: toc;
+        }
+
+        .priv-toc a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: var(--txt);
+            transition: var(--tr);
+        }
+
+        .priv-toc a::before {
+            content: counter(toc) ".";
+            font-weight: 700;
+            color: var(--sky);
+            font-size: 13px;
+            min-width: 20px;
+        }
+
+        .priv-toc a:hover {
+            background: rgba(56, 189, 248, .06);
+            color: var(--sky);
+            transform: translateX(4px);
+        }
+
+        /* policy sections */
+        .priv-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 28px;
+            margin-bottom: 16px;
+            transition: var(--tr);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .priv-section::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--sky), var(--indigo));
+            opacity: 0;
+            transition: var(--tr);
+        }
+
+        .priv-section:hover {
+            border-color: rgba(56, 189, 248, .2);
+        }
+
+        .priv-section:hover::before {
+            opacity: 1;
+        }
+
+        .priv-section h2 {
+            font-family: var(--font-h);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .priv-section h2 i {
+            color: var(--sky);
+            font-size: 16px;
+        }
+
+        .priv-section p {
+            font-size: 14px;
+            color: var(--txt-m);
+            line-height: 1.75;
+            margin-bottom: 10px;
+        }
+
+        .priv-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .priv-section ul {
+            padding-left: 20px;
+            margin: 8px 0 10px;
+        }
+
+        .priv-section li {
+            font-size: 13.5px;
+            color: var(--txt-m);
+            line-height: 1.7;
+            margin-bottom: 4px;
+        }
+
+        .priv-section li::marker {
+            color: var(--sky);
+        }
+
+        .priv-section strong {
+            color: var(--txt);
+            font-weight: 600;
+        }
+
+        /* highlight box */
+        .priv-highlight {
+            margin: 10px 0;
+            padding: 14px 18px;
+            border-radius: var(--r);
+            background: rgba(56, 189, 248, .05);
+            border: 1px solid rgba(56, 189, 248, .1);
+        }
+
+        .priv-highlight p {
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .priv-highlight i {
+            color: var(--sky);
+            margin-right: 6px;
+        }
+
+        /* bottom links */
+        .priv-quick-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .priv-quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, .06), rgba(99, 102, 241, .06));
+            border: 1px solid rgba(56, 189, 248, .15);
+            color: var(--sky);
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--tr);
+        }
+
+        .priv-quick-link:hover {
+            background: linear-gradient(135deg, rgba(56, 189, 248, .12), rgba(99, 102, 241, .12));
+            border-color: var(--sky);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, .15);
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <a href="home.html" class="back-btn-float"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+
+    <div style="max-width:820px;margin:0 auto;padding:20px 28px 60px;">
+
+        <!-- top part -->
+        <div class="priv-hero">
+            <div class="priv-hero-icon"><i class="fas fa-shield-alt"></i></div>
+            <h1><span>Privacy</span> Policy</h1>
+            <p>This page explains what data we collect when you use Vanshi Care, how we use it, and how we keep it safe.
+                We believe in being transparent about this stuff.</p>
+            <div class="priv-updated"><i class="fas fa-calendar-alt"></i> Last updated: March 4, 2026</div>
+        </div>
+
+        <!-- table of contents -->
+        <div class="priv-toc">
+            <h3><i class="fas fa-list"></i> Table of Contents</h3>
+            <ol>
+                <li><a href="#sec1" onclick="smoothScrollTo(event,'sec1')">What We Collect</a></li>
+                <li><a href="#sec2" onclick="smoothScrollTo(event,'sec2')">How We Use It</a></li>
+                <li><a href="#sec3" onclick="smoothScrollTo(event,'sec3')">Data Security</a></li>
+                <li><a href="#sec4" onclick="smoothScrollTo(event,'sec4')">Medical Records</a></li>
+                <li><a href="#sec5" onclick="smoothScrollTo(event,'sec5')">When We Share Data</a></li>
+                <li><a href="#sec6" onclick="smoothScrollTo(event,'sec6')">Cookies & Local Storage</a></li>
+                <li><a href="#sec7" onclick="smoothScrollTo(event,'sec7')">Your Rights</a></li>
+                <li><a href="#sec8" onclick="smoothScrollTo(event,'sec8')">Children's Privacy</a></li>
+                <li><a href="#sec9" onclick="smoothScrollTo(event,'sec9')">Policy Updates</a></li>
+                <li><a href="#sec10" onclick="smoothScrollTo(event,'sec10')">Contact Us</a></li>
+            </ol>
+        </div>
+
+        <!-- sections -->
+        <div class="priv-section" id="sec1">
+            <h2><i class="fas fa-database"></i> 1. What We Collect</h2>
+            <p>When you use Vanshi Care, we collect some information to make the system work properly:</p>
+            <ul>
+                <li><strong>Basic Info:</strong> Your name, email, phone number that you give during registration.</li>
+                <li><strong>Medical Data:</strong> Appointment history, prescriptions, diagnoses — basically what
+                    doctors enter for your treatment.</li>
+                <li><strong>Technical Stuff:</strong> We log basic things like browser type and IP address to keep the
+                    system running smoothly.</li>
+                <li><strong>Messages:</strong> Any messages you send to doctors or staff through the app.</li>
+            </ul>
+        </div>
+
+        <div class="priv-section" id="sec2">
+            <h2><i class="fas fa-cogs"></i> 2. How We Use It</h2>
+            <p>All the data we collect is used to make Vanshi Care work for you:</p>
+            <ul>
+                <li>Creating and managing your account.</li>
+                <li>Letting you book appointments and get prescriptions.</li>
+                <li>Sending you reminders about upcoming appointments.</li>
+                <li>Helping admins see overall stats on the dashboard (this data is anonymous — no one sees your
+                    personal details in the charts).</li>
+                <li>Fixing bugs and making the system better.</li>
+            </ul>
+        </div>
+
+        <div class="priv-section" id="sec3">
+            <h2><i class="fas fa-lock"></i> 3. Data Security</h2>
+            <p>We've done our best to keep your data safe:</p>
+            <ul>
+                <li><strong>Passwords:</strong> They're hashed — we don't store them in plain text, so even we can't see
+                    your password.</li>
+                <li><strong>Role-based access:</strong> A receptionist can't see what a doctor sees. Everyone only gets
+                    access to what they need.</li>
+                <li><strong>Secure connection:</strong> Data between your browser and our server is encrypted.</li>
+                <li><strong>Backups:</strong> We keep regular backups so nothing gets lost.</li>
+            </ul>
+            <div class="priv-highlight">
+                <p><i class="fas fa-shield-alt"></i> <strong>We don't sell your data to anyone.</strong> Period. Your
+                    health info belongs to you.</p>
+            </div>
+        </div>
+
+        <div class="priv-section" id="sec4">
+            <h2><i class="fas fa-file-medical"></i> 4. Medical Records</h2>
+            <p>Your medical records — prescriptions, diagnoses, treatment notes — are handled with extra care:</p>
+            <ul>
+                <li>Only your treating doctor and authorized hospital staff can see your medical records.</li>
+                <li>You can view and download your own records anytime from the "My Health Profile" page.</li>
+                <li>Prescription PDFs can be shared with pharmacies if you choose to do so — it's up to you.</li>
+            </ul>
+        </div>
+
+        <div class="priv-section" id="sec5">
+            <h2><i class="fas fa-share-alt"></i> 5. When We Share Data</h2>
+            <p>We don't randomly share your info. But there are a few cases:</p>
+            <ul>
+                <li><strong>When you ask us to:</strong> Like if you share a prescription via WhatsApp or email.</li>
+                <li><strong>With your doctors:</strong> The medical staff who are treating you can see relevant records.
+                </li>
+                <li><strong>Legal reasons:</strong> If required by law or a court order (hopefully never).</li>
+                <li><strong>Emergencies:</strong> If there's a medical emergency and sharing info could help save
+                    someone.</li>
+            </ul>
+        </div>
+
+        <div class="priv-section" id="sec6">
+            <h2><i class="fas fa-cookie-bite"></i> 6. Cookies & Local Storage</h2>
+            <p>We use very minimal cookies/local storage, just the basics:</p>
+            <ul>
+                <li><strong>Login token:</strong> Keeps you logged in so you don't have to sign in every time.</li>
+                <li><strong>Theme preference:</strong> Remembers if you like dark mode or light mode.</li>
+                <li><strong>Sidebar state:</strong> Whether you had the sidebar open or closed.</li>
+            </ul>
+            <p>We <strong>don't</strong> use any tracking cookies or ad-related stuff. No Google Analytics, no Facebook
+                pixel, nothing like that.</p>
+        </div>
+
+        <div class="priv-section" id="sec7">
+            <h2><i class="fas fa-user-shield"></i> 7. Your Rights</h2>
+            <p>Here's what you can do with your data:</p>
+            <ul>
+                <li><strong>See it:</strong> View your profile and medical records anytime.</li>
+                <li><strong>Fix it:</strong> Update your name or other info from Settings.</li>
+                <li><strong>Delete it:</strong> Contact us if you want your account removed completely.</li>
+                <li><strong>Download it:</strong> Grab your prescriptions as PDFs from the app.</li>
+                <li><strong>Opt out:</strong> You can choose not to receive non-essential notifications.</li>
+            </ul>
+            <div class="priv-highlight">
+                <p><i class="fas fa-info-circle"></i> Want to exercise any of these rights? Just <a href="contact.html"
+                        style="color:var(--sky);font-weight:600;">contact us</a> and we'll help.</p>
+            </div>
+        </div>
+
+        <div class="priv-section" id="sec8">
+            <h2><i class="fas fa-child"></i> 8. Children's Privacy</h2>
+            <p>Vanshi Care is not meant for kids under 13. We don't knowingly collect their info. If you're a parent and
+                think your child signed up somehow, let us know and we'll take care of it.</p>
+            <p>For teens between 13-18, a parent or guardian should be involved in creating the account.</p>
+        </div>
+
+        <div class="priv-section" id="sec9">
+            <h2><i class="fas fa-edit"></i> 9. Policy Updates</h2>
+            <p>We might update this page from time to time. When that happens:</p>
+            <ul>
+                <li>The "Last Updated" date at the top will change.</li>
+                <li>If it's a big change, we'll try to notify users through the app.</li>
+                <li>If you keep using the app after an update, it means you're okay with the new terms.</li>
+            </ul>
+        </div>
+
+        <div class="priv-section" id="sec10">
+            <h2><i class="fas fa-envelope"></i> 10. Contact Us</h2>
+            <p>If you've got any questions about this privacy policy or how we handle data, you can reach us at:</p>
+            <ul>
+                <li><strong>Email:</strong> <a href="mailto:privacy@vanshicare.com"
+                        style="color:var(--sky);">privacy@vanshicare.com</a></li>
+                <li><strong>Phone:</strong> +91 123 456 7890</li>
+                <li><strong>Contact page:</strong> <a href="contact.html"
+                        style="color:var(--sky);">vanshicare.com/contact</a></li>
+            </ul>
+        </div>
+
+        <!-- bottom links -->
+        <div style="text-align:center;padding:24px 0;">
+            <p style="color:var(--txt-m);font-size:13px;margin-bottom:14px;">Have more questions?</p>
+            <div class="priv-quick-links">
+                <a href="contact.html" class="priv-quick-link"><i class="fas fa-envelope"></i> Contact Us</a>
+                <a href="help.html" class="priv-quick-link"><i class="fas fa-life-ring"></i> Help Center</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js?v=3"></script>
+    <script>
+        // theme setup
+        (() => { const t = localStorage.getItem('ch_theme') || 'dark'; document.body.className = t; })();
+        function toggleTheme() {
+            const b = document.body;
+            const next = b.classList.contains('dark') ? 'light' : 'dark';
+            b.classList.remove('dark', 'light');
+            b.classList.add(next);
+            localStorage.setItem('ch_theme', next);
+        }
+
+        // scroll to a section when clicking TOC links
+        function smoothScrollTo(e, id) {
+            e.preventDefault();
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // fade in animation on load
+        document.querySelectorAll('.priv-toc, .priv-section').forEach((el, i) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(16px)';
+            el.style.transition = `opacity .5s ease ${i * 0.05}s, transform .5s ease ${i * 0.05}s`;
+            requestAnimationFrame(() => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Messages · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Messages</h1>
+          <p class="ph-sub">Team and patient communication</p>
+        </div><button class="btn btn-primary" onclick="markMessagesRead().then(load)"><i
+            class="fas fa-check-double"></i> Mark All Read</button>
+      </div>
+      <div class="card mb-20">
+        <h3 style="font-family:var(--font-h);font-size:15px;margin-bottom:14px;">Compose Message</h3>
+        <div class="g2 mb-12">
+          <div class="fgrp" style="margin-bottom:0;"><label>Send to Role (broadcast)</label>
+            <select id="toRoom">
+              <option value="">Select role room...</option>
+              <option value="admin">Admin</option>
+              <option value="doctor">All Doctors</option>
+              <option value="receptionist">All Receptionists</option>
+              <option value="user">All Patients</option>
+            </select>
+          </div>
+          <div class="fgrp" style="margin-bottom:0;"><label>Or specific User ID (personal)</label><input id="toUser"
+              type="number" placeholder="e.g. 3"></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <textarea id="msgTxt" style="flex:1;min-height:72px;" placeholder="Type your message..."></textarea>
+          <button class="btn btn-primary" onclick="doSend()" style="height:48px;"><i class="fas fa-paper-plane"></i>
+            Send</button>
+        </div>
+      </div>
+      <div id="msgs">
+        <div class="loader">
+          <div class="spin"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="api.js?v=3"></script>
+  <script src="sidebar.js?v=3"></script>
+  <script>
+    initPage('messages.html');
+    async function load() {
+      const el = document.getElementById('msgs'); el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      try {
+        const msgs = await getMessages();
+        if (!msgs.length) { el.innerHTML = '<div class="empty"><i class="fas fa-envelope"></i><p>No messages yet</p></div>'; return; }
+        el.innerHTML = msgs.map(m => `<div class="msg-item ${m.is_read ? '' : 'unread'}">
+      <div class="msg-av">${(m.from_name || '?')[0].toUpperCase()}</div>
+      <div style="flex:1;">
+        <div class="flex-b"><div class="msg-from">${m.from_name || 'Unknown'} <span style="font-size:11px;font-weight:400;color:var(--txt-m);">(${m.from_role || '—'})</span></div>${!m.is_read ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--sky);"></span>' : ''}</div>
+        <div class="msg-text">${m.text || ''}</div>
+        <div class="msg-time">${m.to_room ? `<span><i class="fas fa-users"></i> Room: ${m.to_room}</span> · ` : ''}<span><i class="fas fa-clock"></i> ${m.created_at ? new Date(m.created_at).toLocaleString('en-IN') : '—'}</span></div>
+      </div>
+    </div>`).join('');
+      } catch (e) { el.innerHTML = `<div class="empty"><i class="fas fa-exclamation"></i><p>${e.message}</p></div>`; }
+    }
+    async function doSend() {
+      const txt = document.getElementById('msgTxt').value.trim(); if (!txt) return;
+      const room = document.getElementById('toRoom').value || null;
+      const uid = document.getElementById('toUser').value ? parseInt(document.getElementById('toUser').value) : null;
+      try { await sendMessage(txt, room, uid); document.getElementById('msgTxt').value = ''; load(); }
+      catch (e) { alert(e.message); }
+    }
+    load();
+  </script>
+</body>
+
+</html>

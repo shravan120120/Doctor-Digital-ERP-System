@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Patients · Vanshi Care</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    .pid {
+      font-family: monospace;
+      color: var(--sky);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* tabs for patient detail view */
+    .detail-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .detail-tabs button {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      color: var(--txt-m);
+      font-family: var(--font-b);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .detail-tabs button:hover {
+      color: var(--sky);
+    }
+
+    .detail-tabs button.active {
+      color: var(--sky);
+      border-bottom-color: var(--sky);
+      font-weight: 600;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* appointment card in detail view */
+    .appt-card {
+      padding: 12px 14px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-bottom: 8px;
+      transition: var(--tr);
+    }
+
+    .appt-card:hover {
+      border-color: var(--sky);
+    }
+
+    .appt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .appt-date {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* status badges */
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-Pending {
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--yellow);
+    }
+
+    .status-Confirmed {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--sky);
+    }
+
+    .status-Completed {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .status-Rejected {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--red);
+    }
+
+    .appt-info {
+      font-size: 13px;
+      color: var(--txt-m);
+    }
+
+    .appt-info span {
+      margin-right: 14px;
+    }
+
+    /* prescription card */
+    .presc-card {
+      padding: 14px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-bottom: 10px;
+    }
+
+    .presc-card:hover {
+      border-color: var(--indigo);
+    }
+
+    .presc-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .presc-doc {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .presc-date {
+      font-size: 12px;
+      color: var(--txt-m);
+    }
+
+    .med-table {
+      width: 100%;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .med-table th {
+      text-align: left;
+      color: var(--txt-m);
+      font-weight: 500;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .med-table td {
+      padding: 4px 8px;
+    }
+
+    /* patient info grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 11px;
+      color: var(--txt-m);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .info-item span {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* history entry */
+    .hist-entry {
+      padding: 10px 12px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-bottom: 8px;
+    }
+
+    .hist-entry:hover {
+      border-color: var(--green);
+    }
+
+    .hist-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--txt-m);
+      margin-top: 4px;
+    }
+
+    .empty-tab {
+      text-align: center;
+      padding: 30px;
+      color: var(--txt-m);
+      font-size: 14px;
+    }
+
+    .empty-tab i {
+      font-size: 28px;
+      margin-bottom: 8px;
+      display: block;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+  <div class="page">
+    <div class="sidebar"></div>
+    <div class="main">
+      <div class="ph">
+        <div>
+          <h1 class="ph-title">Patients</h1>
+          <p class="ph-sub">Manage patient records and medical history</p>
+        </div><button class="btn btn-primary" onclick="openAdd()"><i class="fas fa-plus"></i> Add Patient</button>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap"><i class="fas fa-search"></i><input id="srch"
+            placeholder="Search by name, phone, or patient ID..." oninput="handleSearch()"></div>
+      </div>
+      <div class="card">
+        <div id="tbl">
+          <div class="loader">
+            <div class="spin"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT MODAL -->
+  <div class="overlay" id="formModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-hd">
+        <h3 id="formTitle">Add Patient</h3><button class="modal-x" onclick="closeM('formModal')">×</button>
+      </div>
+      <div class="alert err" id="formErr"></div>
+      <div class="g2">
+        <div class="fgrp"><label>Full Name *</label><input id="pN" placeholder="Patient full name"></div>
+        <div class="fgrp"><label>Contact *</label><input id="pC" placeholder="Phone number"></div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Email</label><input id="pE" type="email" placeholder="email@example.com"></div>
+        <div class="fgrp"><label>Age</label><input id="pA" type="number" placeholder="Age in years" min="0" max="150">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Gender</label><select id="pG">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select></div>
+        <div class="fgrp"><label>Blood Group</label><select id="pBl">
+            <option value="">Select</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+          </select></div>
+      </div>
+      <div class="g2">
+        <div class="fgrp"><label>Weight</label><input id="pW" placeholder="e.g. 65 kg"></div>
+        <div class="fgrp"><label>Heart Rate</label><input id="pH" placeholder="e.g. 72 bpm"></div>
+      </div>
+      <div class="fgrp"><label>Address</label><input id="pAd" placeholder="Full address"></div>
+      <div class="fgrp"><label>Notes</label><textarea id="pNo" rows="2"
+          placeholder="Additional clinical notes..."></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-outline" onclick="closeM('formModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn" onclick="savePatient()">Save Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW DETAIL MODAL -->
+  <div class="overlay" id="viewModal">
+    <div class="modal" style="max-width:750px;max-height:85vh;overflow-y:auto;">
+      <div class="modal-hd" style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="viewTitle">Patient Details</h3>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="btn btn-sm btn-outline" id="btnGenReport" style="display:none; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" onclick="generatePatientReport()"><i class="fas fa-file-pdf"></i> Generate Report</button>
+          <button class="modal-x" style="position:static; margin:0;" onclick="closeM('viewModal')">×</button>
+        </div>
+      </div>
+      <div id="viewBody">
+        <div class="loader">
+          <div class="spin"></div>
+        </div>
+      </div>
+      <!-- add history form (hidden by default) -->
+      <div id="histForm" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+        <h4 style="font-family:var(--font-h);margin-bottom:12px;">Add Medical History</h4>
+        <div class="g2">
+          <div class="fgrp"><label>Date</label><input type="date" id="hD"></div>
+          <div class="fgrp"><label>Chief Complaint *</label><input id="hI" placeholder="Main issue / symptom"></div>
+        </div>
+        <div class="fgrp"><label>Prescription Given</label><input id="hP" placeholder="Medicines or treatments"></div>
+        <div class="fgrp"><label>Doctor Notes</label><textarea id="hNo" rows="2"></textarea></div>
+        <button class="btn btn-primary" onclick="saveHist()"><i class="fas fa-save"></i> Save History</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js?v=4"></script>
+  <script src="sidebar.js?v=4"></script>
+  <script>
+    initPage('patients.html', 'admin', 'doctor', 'receptionist');
+    var patients = [];
+    var editId = null;
+    var viewId = null;
+    var user = getUser();
+
+    // loading patients list
+    async function load(q) {
+      if (!q) q = '';
+      document.getElementById('tbl').innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      try {
+        patients = await getPatients(q);
+        render();
+      } catch (e) {
+        document.getElementById('tbl').innerHTML = '<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>' + e.message + '</p></div>';
+      }
+    }
+
+    // rendering patient table
+    function render() {
+      var el = document.getElementById('tbl');
+      var canEdit = (user.role === 'admin' || user.role === 'doctor' || user.role === 'receptionist');
+      var canDelete = (user.role === 'admin');
+
+      if (patients.length === 0) {
+        el.innerHTML = '<div class="empty"><i class="fas fa-user-injured"></i><p>No patients found</p></div>';
+        return;
+      }
+
+      var html = '<div class="tbl-wrap"><table>';
+      html = html + '<thead><tr><th>Patient ID</th><th>Name</th><th>Contact</th><th>Age</th><th>Gender</th><th>Blood</th><th>Actions</th></tr></thead>';
+      html = html + '<tbody>';
+
+      for (var i = 0; i < patients.length; i++) {
+        var p = patients[i];
+        html = html + '<tr>';
+        html = html + '<td><span class="pid">' + (p.patient_id || '—') + '</span></td>';
+        html = html + '<td><strong>' + p.name + '</strong></td>';
+        html = html + '<td>' + (p.contact || '—') + '</td>';
+        html = html + '<td>' + (p.age || '—') + '</td>';
+        html = html + '<td>' + (p.gender || '—') + '</td>';
+        html = html + '<td>' + (p.blood || '—') + '</td>';
+        html = html + '<td><div class="flex gap-8">';
+        html = html + '<button class="btn btn-sm btn-outline btn-icon" onclick="viewP(' + p.id + ')" title="View"><i class="fas fa-eye"></i></button>';
+        if (canEdit) {
+          html = html + '<button class="btn btn-sm btn-outline btn-icon" onclick="editP(' + p.id + ')" title="Edit"><i class="fas fa-edit"></i></button>';
+        }
+        if (canDelete) {
+          html = html + '<button class="btn btn-sm btn-danger btn-icon" onclick="delP(' + p.id + ')" title="Delete"><i class="fas fa-trash"></i></button>';
+        }
+        html = html + '</div></td>';
+        html = html + '</tr>';
+      }
+
+      html = html + '</tbody></table></div>';
+      el.innerHTML = html;
+    }
+
+    // search with debounce
+    var searchTimer;
+    function handleSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        load(document.getElementById('srch').value.trim());
+      }, 400);
+    }
+
+    // open add patient modal
+    function openAdd() {
+      editId = null;
+      clearForm();
+      document.getElementById('formTitle').textContent = 'Add Patient';
+      openM('formModal');
+    }
+
+    // open edit patient modal
+    function editP(id) {
+      var p = null;
+      for (var i = 0; i < patients.length; i++) {
+        if (patients[i].id === id) {
+          p = patients[i];
+          break;
+        }
+      }
+      if (!p) return;
+
+      editId = id;
+      document.getElementById('formTitle').textContent = 'Edit Patient';
+      document.getElementById('pN').value = p.name || '';
+      document.getElementById('pC').value = p.contact || '';
+      document.getElementById('pE').value = p.email || '';
+      document.getElementById('pA').value = p.age || '';
+      document.getElementById('pG').value = p.gender || '';
+      document.getElementById('pBl').value = p.blood || '';
+      document.getElementById('pW').value = p.weight || '';
+      document.getElementById('pH').value = p.heart || '';
+      document.getElementById('pAd').value = p.address || '';
+      document.getElementById('pNo').value = p.notes || '';
+      document.getElementById('formErr').style.display = 'none';
+      openM('formModal');
+    }
+
+    // clear form fields
+    function clearForm() {
+      var fields = ['pN', 'pC', 'pE', 'pA', 'pG', 'pBl', 'pW', 'pH', 'pAd', 'pNo'];
+      for (var i = 0; i < fields.length; i++) {
+        var el = document.getElementById(fields[i]);
+        if (el) el.value = '';
+      }
+      document.getElementById('formErr').style.display = 'none';
+    }
+
+    // save patient (add or edit)
+    async function savePatient() {
+      var err = document.getElementById('formErr');
+      err.style.display = 'none';
+
+      var data = {
+        name: document.getElementById('pN').value.trim(),
+        contact: document.getElementById('pC').value.trim(),
+        email: document.getElementById('pE').value.trim(),
+        age: document.getElementById('pA').value || null,
+        gender: document.getElementById('pG').value,
+        blood: document.getElementById('pBl').value,
+        weight: document.getElementById('pW').value,
+        heart: document.getElementById('pH').value,
+        address: document.getElementById('pAd').value,
+        notes: document.getElementById('pNo').value
+      };
+
+      if (!data.name || !data.contact) {
+        err.textContent = 'Name and contact are required';
+        err.style.display = 'block';
+        return;
+      }
+
+      var btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        if (editId) {
+          await updatePatient(editId, data);
+        } else {
+          await addPatient(data);
+        }
+        closeM('formModal');
+        load();
+      } catch (e) {
+        err.textContent = e.message;
+        err.style.display = 'block';
+      }
+      btn.disabled = false;
+      btn.innerHTML = 'Save Patient';
+    }
+
+    // view full patient details with tabs
+    async function viewP(id) {
+      viewId = id;
+      var viewBody = document.getElementById('viewBody');
+      viewBody.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+      document.getElementById('histForm').style.display = 'none';
+      openM('viewModal');
+
+      try {
+        var p = await getPatientFull(id);
+        window.currentPatientFullDetails = p; // store for report generator
+        
+        var canAddHist = (user.role === 'admin' || user.role === 'doctor');
+        var btnReport = document.getElementById('btnGenReport');
+        if (user.role === 'doctor' || user.role === 'admin') {
+           btnReport.style.display = 'inline-flex';
+        }
+
+        // building patient info section
+        var infoHtml = '';
+        infoHtml = infoHtml + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">';
+        infoHtml = infoHtml + '<div>';
+        infoHtml = infoHtml + '<div style="font-weight:700;font-size:20px;">' + p.name + '</div>';
+        infoHtml = infoHtml + '<div class="pid" style="font-size:14px;">' + (p.patient_id || '') + '</div>';
+        infoHtml = infoHtml + '</div>';
+        infoHtml = infoHtml + '</div>';
+
+        // info grid
+        infoHtml = infoHtml + '<div class="info-grid">';
+        infoHtml = infoHtml + '<div class="info-item"><label>Contact</label><span>' + (p.contact || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Email</label><span>' + (p.email || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Age</label><span>' + (p.age || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Gender</label><span>' + (p.gender || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Blood Group</label><span>' + (p.blood || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Weight</label><span>' + (p.weight || '—') + '</span></div>';
+        infoHtml = infoHtml + '<div class="info-item"><label>Heart Rate</label><span>' + (p.heart || '—') + '</span></div>';
+        infoHtml = infoHtml + '</div>';
+
+        if (p.address) {
+          infoHtml = infoHtml + '<div style="margin-bottom:14px;"><div style="color:var(--txt-m);font-size:11px;text-transform:uppercase;">Address</div><div style="font-size:14px;">' + p.address + '</div></div>';
+        }
+        if (p.notes) {
+          infoHtml = infoHtml + '<div style="margin-bottom:14px;"><div style="color:var(--txt-m);font-size:11px;text-transform:uppercase;">Notes</div><div style="font-size:14px;">' + p.notes + '</div></div>';
+        }
+
+        // building tabs
+        var tabsHtml = '<div class="detail-tabs" style="overflow-x:auto;">';
+        tabsHtml = tabsHtml + '<button class="active" onclick="switchTab(\'historyTab\', this)"><i class="fas fa-notes-medical"></i> History (' + (p.history ? p.history.length : 0) + ')</button>';
+        tabsHtml = tabsHtml + '<button onclick="switchTab(\'appointmentsTab\', this)"><i class="fas fa-calendar-check"></i> Appointments (' + (p.appointments ? p.appointments.length : 0) + ')</button>';
+        tabsHtml = tabsHtml + '<button onclick="switchTab(\'prescriptionsTab\', this)"><i class="fas fa-prescription"></i> Prescriptions (' + (p.prescriptions ? p.prescriptions.length : 0) + ')</button>';
+        tabsHtml = tabsHtml + '<button onclick="switchTab(\'reportsTab\', this)"><i class="fas fa-file-medical"></i> Reports & Scans (' + (p.reports ? p.reports.length : 0) + ')</button>';
+        tabsHtml = tabsHtml + '</div>';
+
+        // history tab content
+        var historyHtml = '<div id="historyTab" class="tab-content active">';
+        var history = p.history || [];
+        if (history.length === 0) {
+          historyHtml = historyHtml + '<div class="empty-tab"><i class="fas fa-notes-medical"></i>No medical history recorded yet</div>';
+        } else {
+          for (var i = 0; i < history.length; i++) {
+            var h = history[i];
+            historyHtml = historyHtml + '<div class="hist-entry">';
+            historyHtml = historyHtml + '<strong>' + (h.date || '—') + '</strong>';
+            historyHtml = historyHtml + '<div class="hist-meta">';
+            historyHtml = historyHtml + '<span><i class="fas fa-user-md"></i> ' + (h.doctor || '—') + '</span>';
+            historyHtml = historyHtml + '<span><i class="fas fa-notes-medical"></i> ' + (h.issue || '—') + '</span>';
+            historyHtml = historyHtml + '</div>';
+            if (h.prescription) {
+              historyHtml = historyHtml + '<div style="font-size:13px;color:var(--txt-m);margin-top:4px;">💊 ' + h.prescription + '</div>';
+            }
+            if (h.notes) {
+              historyHtml = historyHtml + '<div style="font-size:13px;color:var(--txt-m);margin-top:2px;">' + h.notes + '</div>';
+            }
+            historyHtml = historyHtml + '</div>';
+          }
+        }
+        if (canAddHist) {
+          historyHtml = historyHtml + '<button class="btn btn-primary" style="margin-top:10px;" onclick="toggleHist()"><i class="fas fa-plus"></i> Add History Entry</button>';
+        }
+        historyHtml = historyHtml + '</div>';
+
+        // appointments tab content
+        var appointmentsHtml = '<div id="appointmentsTab" class="tab-content">';
+        var appointments = p.appointments || [];
+        if (appointments.length === 0) {
+          appointmentsHtml = appointmentsHtml + '<div class="empty-tab"><i class="fas fa-calendar-times"></i>No appointment bookings found</div>';
+        } else {
+          for (var i = 0; i < appointments.length; i++) {
+            var a = appointments[i];
+            appointmentsHtml = appointmentsHtml + '<div class="appt-card">';
+            appointmentsHtml = appointmentsHtml + '<div class="appt-top">';
+            appointmentsHtml = appointmentsHtml + '<span class="appt-date"><i class="fas fa-calendar"></i> ' + (a.date || '—') + ' at ' + (a.time || '—') + '</span>';
+            appointmentsHtml = appointmentsHtml + '<span class="status-badge status-' + (a.status || 'Pending') + '">' + (a.status || 'Pending') + '</span>';
+            appointmentsHtml = appointmentsHtml + '</div>';
+            appointmentsHtml = appointmentsHtml + '<div class="appt-info">';
+            appointmentsHtml = appointmentsHtml + '<span><i class="fas fa-user-md"></i> Dr. ' + (a.doctor || '—') + '</span>';
+            if (a.specialty) {
+              appointmentsHtml = appointmentsHtml + '<span><i class="fas fa-stethoscope"></i> ' + a.specialty + '</span>';
+            }
+            if (a.reason) {
+              appointmentsHtml = appointmentsHtml + '<span><i class="fas fa-comment-medical"></i> ' + a.reason + '</span>';
+            }
+            appointmentsHtml = appointmentsHtml + '</div>';
+            appointmentsHtml = appointmentsHtml + '</div>';
+          }
+        }
+        appointmentsHtml = appointmentsHtml + '</div>';
+
+        // prescriptions tab content
+        var prescriptionsHtml = '<div id="prescriptionsTab" class="tab-content">';
+        var prescriptions = p.prescriptions || [];
+        if (prescriptions.length === 0) {
+          prescriptionsHtml = prescriptionsHtml + '<div class="empty-tab"><i class="fas fa-prescription-bottle"></i>No prescriptions found</div>';
+        } else {
+          for (var i = 0; i < prescriptions.length; i++) {
+            var pr = prescriptions[i];
+            prescriptionsHtml = prescriptionsHtml + '<div class="presc-card">';
+            prescriptionsHtml = prescriptionsHtml + '<div class="presc-header">';
+            prescriptionsHtml = prescriptionsHtml + '<span class="presc-doc"><i class="fas fa-user-md"></i> Dr. ' + (pr.doctor_name || '—') + '</span>';
+            // formatting date
+            var prescDate = '—';
+            if (pr.created_at) {
+              prescDate = pr.created_at.split(' ')[0];
+            }
+            prescriptionsHtml = prescriptionsHtml + '<span class="presc-date">' + prescDate + '</span>';
+            prescriptionsHtml = prescriptionsHtml + '</div>';
+
+            if (pr.diagnosis) {
+              prescriptionsHtml = prescriptionsHtml + '<div style="font-size:13px;margin-bottom:6px;"><strong>Diagnosis:</strong> ' + pr.diagnosis + '</div>';
+            }
+            if (pr.instructions) {
+              prescriptionsHtml = prescriptionsHtml + '<div style="font-size:13px;color:var(--txt-m);margin-bottom:6px;"><strong>Instructions:</strong> ' + pr.instructions + '</div>';
+            }
+
+            // medicines table
+            var meds = pr.medicines || [];
+            if (meds.length > 0) {
+              prescriptionsHtml = prescriptionsHtml + '<table class="med-table">';
+              prescriptionsHtml = prescriptionsHtml + '<thead><tr><th>Medicine</th><th>Dose</th><th>Morning</th><th>Day</th><th>Night</th><th>Meal</th></tr></thead>';
+              prescriptionsHtml = prescriptionsHtml + '<tbody>';
+              for (var j = 0; j < meds.length; j++) {
+                var med = meds[j];
+                prescriptionsHtml = prescriptionsHtml + '<tr>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.name || '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.dose || '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.morning ? '✅' : '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.day ? '✅' : '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.night ? '✅' : '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '<td>' + (med.meal || '—') + '</td>';
+                prescriptionsHtml = prescriptionsHtml + '</tr>';
+              }
+              prescriptionsHtml = prescriptionsHtml + '</tbody></table>';
+            }
+
+            prescriptionsHtml = prescriptionsHtml + '</div>';
+          }
+        }
+        prescriptionsHtml = prescriptionsHtml + '</div>';
+
+        // reports tab content
+        var reportsHtml = '<div id="reportsTab" class="tab-content">';
+        if (canAddHist) {
+          reportsHtml += '<div style="background:var(--surf); padding:14px; border:1px solid var(--border); border-radius:var(--r-sm); margin-bottom:14px;">';
+          reportsHtml += '<h4 style="margin-bottom:10px; font-family:var(--font-h); font-size:14px;"><i class="fas fa-cloud-upload-alt"></i> Upload New Report</h4>';
+          reportsHtml += '<div class="g2">';
+          reportsHtml += '<div class="fgrp"><label>Report Type *</label><select id="rType"><option>Blood Report (CBC)</option><option>X-Ray</option><option>CT Scan</option><option>Sonography</option><option>MRI</option><option>Lab Test</option><option>Other</option></select></div>';
+          reportsHtml += '<div class="fgrp"><label>File *</label><input type="file" id="rFile" accept=".pdf,.png,.jpg,.jpeg"></div>';
+          reportsHtml += '</div>';
+          reportsHtml += '<div class="fgrp"><label>Notes</label><input id="rNotes" placeholder="Optional notes regarding this report"></div>';
+          reportsHtml += '<button class="btn btn-primary btn-sm" onclick="saveReport()"><i class="fas fa-upload"></i> Upload Report</button>';
+          reportsHtml += '</div>';
+        }
+        
+        var reports = p.reports || [];
+        if (reports.length === 0) {
+          reportsHtml += '<div class="empty-tab"><i class="fas fa-folder-open"></i>No reports or scans uploaded yet</div>';
+        } else {
+          for (var i = 0; i < reports.length; i++) {
+            var r = reports[i];
+            reportsHtml += '<div class="presc-card" style="display:flex; justify-content:space-between; align-items:center;">';
+            reportsHtml += '<div>';
+            reportsHtml += '<div class="presc-doc"><i class="fas fa-file-medical-alt" style="color:var(--sky);"></i> ' + r.report_type + '</div>';
+            reportsHtml += '<div class="presc-date">Uploaded by Dr. ' + (r.doctor || '—') + ' on ' + (r.created_at ? r.created_at.split(' ')[0] : '—') + '</div>';
+            if (r.notes) reportsHtml += '<div style="font-size:12px; color:var(--txt-m); margin-top:4px;">' + r.notes + '</div>';
+            reportsHtml += '</div>';
+            reportsHtml += '<a href="' + r.file_url + '" target="_blank" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> View</a>';
+            reportsHtml += '</div>';
+          }
+        }
+        reportsHtml += '</div>';
+
+        // putting it all together
+        viewBody.innerHTML = infoHtml + tabsHtml + historyHtml + appointmentsHtml + prescriptionsHtml + reportsHtml;
+
+      } catch (e) {
+        viewBody.innerHTML = '<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>' + e.message + '</p></div>';
+      }
+    }
+
+    // switching between tabs
+    function switchTab(tabId, btn) {
+      // hiding all tabs
+      var tabs = document.querySelectorAll('.tab-content');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+      }
+      // removing active from all buttons
+      var buttons = document.querySelectorAll('.detail-tabs button');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove('active');
+      }
+      // showing selected tab
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // toggle history form
+    function toggleHist() {
+      var f = document.getElementById('histForm');
+      if (f.style.display === 'none') {
+        f.style.display = 'block';
+      } else {
+        f.style.display = 'none';
+      }
+    }
+
+    // saving history entry
+    async function saveHist() {
+      if (!viewId) return;
+      var issue = document.getElementById('hI').value.trim();
+      if (!issue) {
+        alert('Chief complaint is required');
+        return;
+      }
+      var data = {
+        date: document.getElementById('hD').value,
+        issue: issue,
+        prescription: document.getElementById('hP').value.trim(),
+        notes: document.getElementById('hNo').value.trim()
+      };
+      try {
+        await addPatientHistory(viewId, data);
+        viewP(viewId); // refresh modal to show new history
+        load(); // refresh table
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    // save report/scan
+    async function saveReport() {
+      if (!viewId) return;
+      var rType = document.getElementById('rType').value;
+      var fileInput = document.getElementById('rFile');
+      var rNotes = document.getElementById('rNotes').value.trim();
+
+      if (!fileInput.files.length) {
+        alert("Please select a file to upload.");
+        return;
+      }
+
+      var formData = new FormData();
+      formData.append("report_type", rType);
+      formData.append("file", fileInput.files[0]);
+      formData.append("notes", rNotes);
+
+      try {
+        await uploadPatientReport(viewId, formData);
+        viewP(viewId); // refresh modal to show new report
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    // deleting patient
+    async function delP(id) {
+      if (!confirm('Delete this patient? This cannot be undone.')) return;
+      try {
+        await deletePatient(id);
+        load();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    // modal open close functions
+    function openM(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeM(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // clicking outside modal closes it
+    var overlays = document.querySelectorAll('.overlay');
+    for (var i = 0; i < overlays.length; i++) {
+      overlays[i].addEventListener('click', function (e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+        }
+      });
+    }
+
+    // generating PDF report
+    function generatePatientReport() {
+      var p = window.currentPatientFullDetails;
+      if (!p) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const w = doc.internal.pageSize.getWidth();
+      let y = 16;
+
+      // Header
+      doc.setFillColor(8, 15, 40);
+      doc.rect(0, 0, w, 42, 'F');
+      doc.setTextColor(56, 189, 248);
+      doc.setFontSize(22);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Vanshi Care', 14, y + 6);
+      doc.setFontSize(10);
+      doc.setTextColor(160, 174, 192);
+      doc.text('Comprehensive Patient Medical Report', 14, y + 14);
+      doc.setFontSize(9);
+      doc.text('Date: ' + new Date().toLocaleDateString('en-IN'), w - 14, y + 6, { align: 'right' });
+      doc.text('Patient ID: ' + (p.patient_id || 'N/A'), w - 14, y + 14, { align: 'right' });
+      
+      y = 54;
+
+      // Patient Info Section
+      doc.setTextColor(40, 40, 40);
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Patient Information', 14, y);
+      
+      doc.setFillColor(240, 243, 248);
+      doc.rect(14, y + 4, w - 28, 38, 'F');
+      
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      y += 12;
+      
+      doc.text('Name: ' + p.name, 18, y);
+      doc.text('Contact: ' + (p.contact || '—'), w / 2, y);
+      y += 8;
+      doc.text('Email: ' + (p.email || '—'), 18, y);
+      doc.text('Age / Gender: ' + (p.age || '—') + ' / ' + (p.gender || '—'), w / 2, y);
+      y += 8;
+      doc.text('Blood Group: ' + (p.blood || '—'), 18, y);
+      doc.text('Weight: ' + (p.weight || '—'), w / 2, y);
+      y += 18;
+
+      // Medical History Section
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Medical History', 14, y);
+      y += 8;
+      
+      var history = p.history || [];
+      if (history.length === 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('No medical history entries recorded.', 14, y);
+        y += 10;
+      } else {
+        history.slice(0, 5).forEach((h, i) => {
+          if (y > 270) { doc.addPage(); y = 20; }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.text((h.date || '—') + '  -  Dr. ' + (h.doctor || '—'), 14, y);
+          y += 6;
+          doc.setFont('helvetica', 'normal');
+          doc.text('Complaint: ' + (h.issue || '—'), 14, y);
+          y += 6;
+          if (h.prescription) { doc.text('Treatment: ' + h.prescription, 14, y); y += 6; }
+          y += 4;
+        });
+      }
+      
+      y += 6;
+
+      // Recent Appointments Section
+      if (y > 250) { doc.addPage(); y = 20; }
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Recent Appointments', 14, y);
+      y += 8;
+      
+      var appts = p.appointments || [];
+      if (appts.length === 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('No recent appointments.', 14, y);
+      } else {
+        doc.setFontSize(9);
+        appts.slice(0, 4).forEach((a, i) => {
+          if (y > 270) { doc.addPage(); y = 20; }
+          doc.text('• ' + a.date + ' at ' + a.time + ' - Dr. ' + (a.doctor || '—') + ' [' + (a.status || 'Pending') + ']', 14, y);
+          y += 6;
+        });
+      }
+
+      // Footer
+      doc.setFontSize(8);
+      doc.setTextColor(120, 120, 120);
+      doc.text('Confidential Document - Generated by Vanshi Care for Official Medical Use Only', w / 2, 285, { align: 'center' });
+
+      doc.save(`Patient_Report_${p.name.replace(/\\s+/g, '_')}_${p.patient_id}.pdf`);
+    }
+
+    // load patients on page load
+    load();
+  </script>
+</body>
+
+</html>

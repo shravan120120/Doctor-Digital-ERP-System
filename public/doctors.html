@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Our Doctors · Vanshi Care</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        /* doctor cards grid */
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .doc-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, .3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .25), 0 0 30px rgba(56, 189, 248, .06);
+        }
+
+        /* top gradient banner */
+        .doc-banner {
+            height: 90px;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            position: relative;
+        }
+
+        /* doctor avatar */
+        .doc-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 4px solid var(--card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--sky);
+            position: absolute;
+            bottom: -40px;
+            left: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+        }
+
+        .doc-body {
+            padding: 50px 20px 20px;
+        }
+
+        .doc-name {
+            font-family: var(--font-h);
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .doc-specialty {
+            color: var(--sky);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+
+        /* info rows */
+        .doc-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .doc-info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+        }
+
+        .doc-info-row i {
+            width: 16px;
+            color: var(--sky);
+            font-size: 13px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .doc-info-row span {
+            color: var(--txt-m);
+        }
+
+        /* action buttons */
+        .doc-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .doc-actions button {
+            flex: 1;
+            padding: 9px;
+            border-radius: var(--r-sm);
+            border: none;
+            font-family: var(--font-b);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .doc-btn-msg {
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, .25);
+        }
+
+        .doc-btn-msg:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, .4);
+        }
+
+        .doc-btn-book {
+            background: rgba(34, 197, 94, .1);
+            color: var(--green);
+            border: 1px solid rgba(34, 197, 94, .2) !important;
+        }
+
+        .doc-btn-book:hover {
+            background: rgba(34, 197, 94, .2);
+        }
+
+        .doc-btn-profile {
+            background: var(--surf);
+            color: var(--txt);
+            border: 1px solid var(--border) !important;
+        }
+
+        .doc-btn-profile:hover {
+            background: var(--surf-h);
+        }
+
+        /* chat modal  */
+        .chat-box {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-msg.sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-msg.received {
+            align-self: flex-start;
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-msg .msg-time {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .chat-msg .msg-sender {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            opacity: 0.8;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input input {
+            flex: 1;
+        }
+
+        /* profile detail modal */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .profile-field {
+            padding: 10px;
+            background: var(--surf);
+            border-radius: var(--r-sm);
+            border: 1px solid var(--border);
+        }
+
+        .profile-field label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--txt-m);
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .profile-field span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media(max-width: 640px) {
+            .doc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+    <div class="page">
+        <div class="sidebar"></div>
+        <div class="main">
+            <div class="ph">
+                <div>
+                    <h1 class="ph-title">Our Doctors</h1>
+                    <p class="ph-sub">Meet our expert medical team</p>
+                </div>
+            </div>
+            <div id="docList">
+                <div class="loader">
+                    <div class="spin"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE DETAIL MODAL -->
+    <div class="overlay" id="profileModal">
+        <div class="modal" style="max-width:550px;">
+            <div class="modal-hd">
+                <h3 id="profileTitle">Doctor Profile</h3>
+                <button class="modal-x" onclick="closeM('profileModal')">×</button>
+            </div>
+            <div id="profileBody"></div>
+        </div>
+    </div>
+
+    <!-- CHAT MODAL -->
+    <div class="overlay" id="chatModal">
+        <div class="modal" style="max-width:500px;padding:0;">
+            <div class="modal-hd" style="padding:14px 18px;">
+                <h3 id="chatTitle">Message Doctor</h3>
+                <button class="modal-x" onclick="closeM('chatModal')">×</button>
+            </div>
+            <div class="chat-box">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty" style="padding:30px;"><i class="fas fa-comments"></i>
+                        <p>Start a conversation</p>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input id="chatInput" placeholder="Type your message..."
+                        onkeydown="if(event.key==='Enter')sendChatMsg()">
+                    <button class="btn btn-primary" onclick="sendChatMsg()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js?v=4"></script>
+    <script src="sidebar.js?v=4"></script>
+    <script>
+        initPage('doctors.html');
+        var user = getUser();
+        var doctors = [];
+        var chatDoctorId = null;
+        var chatDoctorName = '';
+
+        // loading all doctors
+        async function loadDoctors() {
+            var el = document.getElementById('docList');
+            el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+
+            try {
+                doctors = await getPublicDoctors();
+                if (doctors.length === 0) {
+                    el.innerHTML = '<div class="empty"><i class="fas fa-user-md"></i><p>No doctors available at the moment</p></div>';
+                    return;
+                }
+                renderDoctors();
+            } catch (e) {
+                el.innerHTML = '<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>' + e.message + '</p></div>';
+            }
+        }
+
+        // rendering doctor cards
+        function renderDoctors() {
+            var el = document.getElementById('docList');
+            var html = '<div class="doc-grid">';
+
+            for (var i = 0; i < doctors.length; i++) {
+                var d = doctors[i];
+                var initial = '?';
+                if (d.name && d.name.length > 0) {
+                    initial = d.name[0].toUpperCase();
+                }
+                var specialty = d.specialty || 'General';
+                var experience = d.experience || 'N/A';
+                var qualification = d.qualification || 'MBBS';
+
+                html = html + '<div class="doc-card">';
+                html = html + '<div class="doc-banner">';
+                html = html + '<div class="doc-avatar">' + initial + '</div>';
+                html = html + '</div>';
+                html = html + '<div class="doc-body">';
+                html = html + '<div class="doc-name">Dr. ' + d.name + '</div>';
+                html = html + '<div class="doc-specialty">' + specialty + '</div>';
+
+                html = html + '<div class="doc-info">';
+                html = html + '<div class="doc-info-row"><i class="fas fa-graduation-cap"></i><span>' + qualification + '</span></div>';
+                html = html + '<div class="doc-info-row"><i class="fas fa-briefcase-medical"></i><span>' + experience + ' experience</span></div>';
+                if (d.phone) {
+                    html = html + '<div class="doc-info-row"><i class="fas fa-phone"></i><span>' + d.phone + '</span></div>';
+                }
+                html = html + '</div>';
+
+                html = html + '<div class="doc-actions">';
+                html = html + '<button class="doc-btn-profile" onclick="viewProfile(' + i + ')"><i class="fas fa-user"></i> Profile</button>';
+                if (user) {
+                    html = html + '<button class="doc-btn-msg" onclick="openChat(' + d.id + ', \'' + d.name.replace(/'/g, "\\'") + '\')"><i class="fas fa-comment-dots"></i> Message</button>';
+                }
+                html = html + '<button class="doc-btn-book" onclick="window.location.href=\'appointments.html\'"><i class="fas fa-calendar-plus"></i> Book</button>';
+                html = html + '</div>';
+
+                html = html + '</div>';
+                html = html + '</div>';
+            }
+
+            html = html + '</div>';
+            el.innerHTML = html;
+        }
+
+        // viewing doctor profile detail
+        function viewProfile(index) {
+            var d = doctors[index];
+            if (!d) return;
+
+            document.getElementById('profileTitle').textContent = 'Dr. ' + d.name;
+
+            var initial = d.name ? d.name[0].toUpperCase() : '?';
+            var specialty = d.specialty || 'General';
+
+            var html = '';
+            html = html + '<div style="text-align:center;margin-bottom:16px;">';
+            html = html + '<div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--indigo));display:inline-flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#fff;box-shadow:0 6px 24px rgba(56,189,248,.3);">' + initial + '</div>';
+            html = html + '<div style="font-family:var(--font-h);font-size:22px;font-weight:700;margin-top:10px;">Dr. ' + d.name + '</div>';
+            html = html + '<div style="color:var(--sky);font-size:14px;font-weight:600;">' + specialty + '</div>';
+            html = html + '</div>';
+
+            html = html + '<div class="profile-grid">';
+            html = html + '<div class="profile-field"><label>Specialty</label><span>' + specialty + '</span></div>';
+            html = html + '<div class="profile-field"><label>Qualification</label><span>' + (d.qualification || 'MBBS') + '</span></div>';
+            html = html + '<div class="profile-field"><label>Experience</label><span>' + (d.experience || 'N/A') + '</span></div>';
+            html = html + '<div class="profile-field"><label>Phone</label><span>' + (d.phone || 'Not available') + '</span></div>';
+            html = html + '</div>';
+
+            html = html + '<div style="margin-top:16px;display:flex;gap:10px;">';
+            if (user) {
+                html = html + '<button class="btn btn-primary" style="flex:1;" onclick="closeM(\'profileModal\');openChat(' + d.id + ', \'' + d.name.replace(/'/g, "\\'") + '\')"><i class="fas fa-comment-dots"></i> Send Message</button>';
+            }
+            html = html + '<button class="btn btn-success" style="flex:1;" onclick="window.location.href=\'appointments.html\'"><i class="fas fa-calendar-plus"></i> Book Appointment</button>';
+            html = html + '</div>';
+
+            document.getElementById('profileBody').innerHTML = html;
+            openM('profileModal');
+        }
+
+        // real-time chat with socketio
+        // connecting socketio
+        var HOST = window.location.hostname;
+        var socket = null;
+
+        function setupSocket() {
+            if (socket) return;
+            socket = io('http://localhost:5000/', {
+                transports: ['websocket', 'polling']
+            });
+
+            socket.on('connect', function () {
+                console.log('Chat socket connected');
+                if (user) {
+                    socket.emit('join', { room: 'user_' + user.id });
+                    socket.emit('join', { room: user.role });
+                }
+            });
+
+            // receiving messages in real-time
+            socket.on('receiveMessage', function (msg) {
+                if (chatDoctorId && msg.from_user === chatDoctorId) {
+                    addMsgToChat(msg, false);
+                }
+            });
+        }
+
+        // opening chat with a doctor
+        async function openChat(doctorId, doctorName) {
+            if (!user) {
+                alert('Please login to send messages');
+                return;
+            }
+
+            chatDoctorId = doctorId;
+            chatDoctorName = doctorName;
+            document.getElementById('chatTitle').textContent = 'Chat with Dr. ' + doctorName;
+            document.getElementById('chatMessages').innerHTML = '<div class="loader"><div class="spin"></div></div>';
+            document.getElementById('chatInput').value = '';
+            openM('chatModal');
+
+            // setup socket if not already done
+            setupSocket();
+
+            // loading existing messages
+            try {
+                var msgs = await getMessages();
+                var chatEl = document.getElementById('chatMessages');
+
+                // filtering messages between this user and the doctor
+                var filtered = [];
+                for (var i = 0; i < msgs.length; i++) {
+                    var m = msgs[i];
+                    if ((m.from_user === user.id && m.to_user === doctorId) ||
+                        (m.from_user === doctorId && m.to_user === user.id)) {
+                        filtered.push(m);
+                    }
+                }
+
+                if (filtered.length === 0) {
+                    chatEl.innerHTML = '<div class="empty" style="padding:30px;"><i class="fas fa-comments"></i><p>No messages yet. Say hello!</p></div>';
+                } else {
+                    chatEl.innerHTML = '';
+                    // showing messages in order (oldest first)
+                    filtered.reverse();
+                    for (var i = 0; i < filtered.length; i++) {
+                        var isSent = (filtered[i].from_user === user.id);
+                        addMsgToChat(filtered[i], isSent);
+                    }
+                }
+            } catch (e) {
+                document.getElementById('chatMessages').innerHTML = '<div class="empty"><i class="fas fa-exclamation"></i><p>' + e.message + '</p></div>';
+            }
+        }
+
+        // adding a message bubble to chat
+        function addMsgToChat(msg, isSent) {
+            var chatEl = document.getElementById('chatMessages');
+            // removing empty state if present
+            var emptyEl = chatEl.querySelector('.empty');
+            if (emptyEl) {
+                chatEl.innerHTML = '';
+            }
+
+            var div = document.createElement('div');
+            if (isSent) {
+                div.className = 'chat-msg sent';
+            } else {
+                div.className = 'chat-msg received';
+            }
+
+            var senderHtml = '';
+            if (!isSent && msg.from_name) {
+                senderHtml = '<div class="msg-sender">Dr. ' + msg.from_name + '</div>';
+            }
+
+            var timeStr = '';
+            if (msg.created_at) {
+                timeStr = new Date(msg.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            div.innerHTML = senderHtml + '<div>' + (msg.text || '') + '</div><div class="msg-time">' + timeStr + '</div>';
+            chatEl.appendChild(div);
+
+            // scroll to bottom
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        // sending message
+        async function sendChatMsg() {
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (!text || !chatDoctorId) return;
+
+            input.value = '';
+
+            try {
+                var result = await sendMessage(text, null, chatDoctorId);
+                // adding sent message to chat
+                if (result && result.data) {
+                    addMsgToChat(result.data, true);
+                } else {
+                    // fallback - create a local msg object
+                    addMsgToChat({
+                        text: text,
+                        from_user: user.id,
+                        from_name: user.name,
+                        created_at: new Date().toISOString()
+                    }, true);
+                }
+            } catch (e) {
+                alert('Failed to send: ' + e.message);
+            }
+        }
+
+        // modal open close
+        function openM(id) {
+            document.getElementById(id).classList.add('open');
+        }
+        function closeM(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        // clicking overlay closes modal
+        var overlays = document.querySelectorAll('.overlay');
+        for (var i = 0; i < overlays.length; i++) {
+            overlays[i].addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('open');
+                }
+            });
+        }
+
+        // load doctors on page load
+        loadDoctors();
+    </script>
+</body>
+
+</html>

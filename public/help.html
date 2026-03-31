@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Help Center · Vanshi Care</title>
+    <meta name="description"
+        content="Vanshi Care Help Center - find answers about using our hospital management system.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .help-hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .help-hero::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, .12), transparent 70%);
+            top: -120px;
+            right: -80px;
+            pointer-events: none;
+        }
+
+        .help-hero::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, .1), transparent 70%);
+            bottom: -60px;
+            left: -40px;
+            pointer-events: none;
+        }
+
+        .help-hero-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #fff;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, .3);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .help-hero h1 {
+            font-family: var(--font-h);
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .help-hero h1 span {
+            background: linear-gradient(135deg, var(--sky), var(--indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .help-hero p {
+            font-size: 15px;
+            color: var(--txt-m);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.65;
+            position: relative;
+        }
+
+        /* Search box */
+        .help-search {
+            max-width: 480px;
+            margin: 24px auto 0;
+            position: relative;
+        }
+
+        .help-search i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--txt-m);
+            font-size: 15px;
+        }
+
+        .help-search input {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            border-radius: 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--txt);
+            font-size: 14px;
+            font-family: var(--font-b);
+            transition: var(--tr);
+        }
+
+        .help-search input:focus {
+            outline: none;
+            border-color: var(--sky);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+        }
+
+        /* Topic cards */
+        .help-cats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .help-cat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 26px;
+            transition: var(--tr);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .help-cat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--sky), var(--indigo));
+            opacity: 0;
+            transition: var(--tr);
+        }
+
+        .help-cat:hover {
+            border-color: var(--sky);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+        }
+
+        .help-cat:hover::before {
+            opacity: 1;
+        }
+
+        .help-cat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .help-cat h3 {
+            font-family: var(--font-h);
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .help-cat p {
+            font-size: 13px;
+            color: var(--txt-m);
+            line-height: 1.6;
+        }
+
+        /* FAQ section */
+        .faq-section h2 {
+            font-family: var(--font-h);
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faq-section h2 i {
+            color: var(--sky);
+        }
+
+        .faq-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: var(--tr);
+        }
+
+        .faq-item:hover {
+            border-color: rgba(56, 189, 248, .3);
+        }
+
+        .faq-q {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--tr);
+            user-select: none;
+        }
+
+        .faq-q:hover {
+            color: var(--sky);
+        }
+
+        .faq-q i {
+            font-size: 12px;
+            color: var(--txt-m);
+            transition: transform .3s ease;
+        }
+
+        .faq-item.open .faq-q i {
+            transform: rotate(180deg);
+            color: var(--sky);
+        }
+
+        .faq-a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .35s ease, padding .35s ease;
+        }
+
+        .faq-item.open .faq-a {
+            max-height: 300px;
+            padding: 0 20px 16px;
+        }
+
+        .faq-a p {
+            font-size: 13.5px;
+            color: var(--txt-m);
+            line-height: 1.7;
+        }
+
+        /* Bottom links */
+        .quick-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, .06), rgba(99, 102, 241, .06));
+            border: 1px solid rgba(56, 189, 248, .15);
+            color: var(--sky);
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--tr);
+        }
+
+        .quick-link:hover {
+            background: linear-gradient(135deg, rgba(56, 189, 248, .12), rgba(99, 102, 241, .12));
+            border-color: var(--sky);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, .15);
+        }
+
+        .mb-28 {
+            margin-bottom: 28px;
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <a href="home.html" class="back-btn-float"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <button class="th-btn" onclick="toggleTheme()"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
+
+    <div style="max-width:900px;margin:0 auto;padding:20px 28px 60px;">
+
+        <!-- Hero -->
+        <div class="help-hero">
+            <div class="help-hero-icon"><i class="fas fa-life-ring"></i></div>
+            <h1>Need some <span>help</span>?</h1>
+            <p>We've put together some common questions and answers here so you can quickly find what you need. If
+                something isn't covered, feel free to reach out!</p>
+            <div class="help-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="helpSearch" placeholder="Type to search questions..."
+                    oninput="filterFAQ(this.value)">
+            </div>
+        </div>
+
+        <!-- Topics -->
+        <div class="help-cats">
+            <div class="help-cat" onclick="scrollToSection('faq-getting-started')">
+                <div class="help-cat-icon ic-blue"><i class="fas fa-rocket"></i></div>
+                <h3>Getting Started</h3>
+                <p>New here? This section covers how to sign up, log in, and get around the app.</p>
+            </div>
+            <div class="help-cat" onclick="scrollToSection('faq-appointments')">
+                <div class="help-cat-icon ic-green"><i class="fas fa-calendar-check"></i></div>
+                <h3>Appointments</h3>
+                <p>Everything about booking, rescheduling, or cancelling your appointments.</p>
+            </div>
+            <div class="help-cat" onclick="scrollToSection('faq-prescriptions')">
+                <div class="help-cat-icon ic-purple"><i class="fas fa-prescription"></i></div>
+                <h3>Prescriptions</h3>
+                <p>How to view, download, or share your prescriptions from the system.</p>
+            </div>
+            <div class="help-cat" onclick="scrollToSection('faq-account')">
+                <div class="help-cat-icon ic-orange"><i class="fas fa-user-cog"></i></div>
+                <h3>Account & Settings</h3>
+                <p>Change your name, password, theme preferences and other settings.</p>
+            </div>
+            <div class="help-cat" onclick="scrollToSection('faq-doctors')">
+                <div class="help-cat-icon ic-red"><i class="fas fa-user-md"></i></div>
+                <h3>For Doctors</h3>
+                <p>If you're a doctor using the platform, this section is for you.</p>
+            </div>
+            <div class="help-cat" onclick="scrollToSection('faq-technical')">
+                <div class="help-cat-icon ic-yellow"><i class="fas fa-tools"></i></div>
+                <h3>Troubleshooting</h3>
+                <p>Having trouble with the website? Check these common fixes first.</p>
+            </div>
+        </div>
+
+        <!-- Getting Started -->
+        <div class="faq-section mb-28" id="faq-getting-started">
+            <h2><i class="fas fa-rocket"></i> Getting Started</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">How do I sign up on Vanshi Care? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Just go to the home page and click on "Get Started". You'll need to enter your name, email and a
+                        password. Once you register, you can start using the system right away. It's pretty
+                        straightforward!</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">What kind of users can use this system? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>There are four types of users in our system — Patients (they can book appointments and see their
+                        prescriptions), Doctors (they handle patients and write prescriptions), Receptionists (they
+                        manage the front desk stuff), and Admins (they have access to everything including the analytics
+                        dashboard).</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Where do I find everything after logging in? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Once you log in, you'll see a sidebar on the left side with all the different pages — like
+                        Appointments, Prescriptions, Settings, etc. You can open and close the sidebar using the
+                        hamburger menu button on the top left corner. It's designed to be easy to navigate.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments -->
+        <div class="faq-section mb-28" id="faq-appointments">
+            <h2><i class="fas fa-calendar-check"></i> Appointments</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">How can I book an appointment with a doctor? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Go to the Appointments page from the sidebar. There you'll see a button to create a new
+                        appointment. Pick the doctor you want, choose a date and time that works, and hit confirm. You
+                        should get a notification once it's done.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">What if I need to cancel or reschedule? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>No worries — just go to the Appointments page, find your booking, and you'll see options to
+                        cancel or change the date. Try to do it at least a day before though, so the doctor's time
+                        doesn't go to waste.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Can I see which days a doctor is available? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Yes! Check out the "Schedule" page — it shows each doctor's available time slots for every day.
+                        You can also see if they do OPD, telemedicine, or emergency consultations. The home page also
+                        has a schedule section at the bottom.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescriptions -->
+        <div class="faq-section mb-28" id="faq-prescriptions">
+            <h2><i class="fas fa-prescription"></i> Prescriptions</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Where do I find my prescriptions? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Head over to the Prescriptions page from the sidebar. All your prescriptions will be listed there
+                        with the medicine names, dosage info, and which doctor wrote them. You can view them anytime.
+                    </p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Can I get a PDF of my prescription? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Yes! There's a download button on each prescription card. Click on it and it'll generate a nice
+                        PDF that you can save on your phone or print it out for the pharmacy.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Can doctors send prescriptions on WhatsApp? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Yep, doctors have options to share prescriptions via email or WhatsApp directly from the
+                        prescription page. The patient gets a link to download the PDF — pretty convenient.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account -->
+        <div class="faq-section mb-28" id="faq-account">
+            <h2><i class="fas fa-user-cog"></i> Account & Settings</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">How do I change my password? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Go to the Settings page (you'll find it in the sidebar). Scroll down and there's a "Change
+                        Password" section. Put in your old password, then your new one (at least 6 characters), and
+                        click the button. That's it!</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Can I change my display name? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Yes, on the same Settings page. You can update your name at the top, and if you're a doctor, you
+                        can also update your specialty. Just hit "Save Changes" after you're done.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Is my data safe on this platform? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>We take data security seriously. Passwords are stored in hashed form (not plain text), and only
+                        authorized staff can access medical records based on their role. Check out our <a
+                            href="privacy.html" style="color:var(--sky);">Privacy Policy</a> for full details on how we
+                        handle your data.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- For Doctors -->
+        <div class="faq-section mb-28" id="faq-doctors">
+            <h2><i class="fas fa-user-md"></i> For Doctors</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">How do I set my availability? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>You can set your weekly schedule from the Doctor Panel. Just add time slots for each day, pick
+                        whether it's OPD, telemedicine, or emergency — and patients will be able to book based on that.
+                    </p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">How do I write prescriptions for a patient? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Go to the Prescriptions page, click "New Prescription", choose the patient from the list, add the
+                        medicines with how they should take them, and submit. The patient can see it right away on their
+                        end.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical -->
+        <div class="faq-section mb-28" id="faq-technical">
+            <h2><i class="fas fa-tools"></i> Troubleshooting</h2>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">The page isn't loading — what do I do? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Try clearing your browser cache first, then refresh the page. If it still doesn't work, try
+                        opening it in another browser (Chrome works best). Also make sure your internet connection is
+                        stable.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Which browsers work with this? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>We've tested it on Chrome, Firefox, Edge and Safari. Chrome gives the best results in our
+                        experience. Just make sure you're using a recent version of whatever browser you have.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q" onclick="toggleFAQ(this)">Does it work on mobile phones? <i
+                        class="fas fa-chevron-down"></i></div>
+                <div class="faq-a">
+                    <p>Yes, Vanshi Care is fully responsive. You can just open it from your phone's browser and it'll
+                        adjust to your screen. We've made sure everything works well on smaller screens too.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom -->
+        <div style="text-align:center;padding:32px 0;">
+            <h2 style="font-family:var(--font-h);font-size:22px;font-weight:700;margin-bottom:8px;">Didn't find your
+                answer?</h2>
+            <p style="color:var(--txt-m);font-size:14px;margin-bottom:20px;">No problem — just get in touch with us
+                through our contact page.</p>
+            <div class="quick-links" style="justify-content:center;">
+                <a href="contact.html" class="quick-link"><i class="fas fa-envelope"></i> Contact Us</a>
+                <a href="privacy.html" class="quick-link"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js?v=3"></script>
+    <script>
+        // setting up theme on page load
+        (() => { const t = localStorage.getItem('ch_theme') || 'dark'; document.body.className = t; })();
+        function toggleTheme() {
+            const b = document.body;
+            const next = b.classList.contains('dark') ? 'light' : 'dark';
+            b.classList.remove('dark', 'light');
+            b.classList.add(next);
+            localStorage.setItem('ch_theme', next);
+        }
+
+        // opening and closing FAQ answers
+        function toggleFAQ(el) {
+            const item = el.parentElement;
+            const wasOpen = item.classList.contains('open');
+            // closing all open ones first
+            document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+            if (!wasOpen) item.classList.add('open');
+        }
+
+        // filtering FAQ based on search input
+        function filterFAQ(query) {
+            const q = query.toLowerCase().trim();
+            document.querySelectorAll('.faq-item').forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = !q || text.includes(q) ? '' : 'none';
+            });
+            // hiding empty sections
+            document.querySelectorAll('.faq-section').forEach(sec => {
+                const visibleItems = sec.querySelectorAll('.faq-item:not([style*="display: none"])');
+                sec.style.display = !q || visibleItems.length > 0 ? '' : 'none';
+            });
+        }
+
+        // scrolling to a section when user clicks a topic card
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // adding a small animation when the page loads
+        document.querySelectorAll('.help-cat, .faq-item').forEach((el, i) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(16px)';
+            el.style.transition = `opacity .5s ease ${i * 0.03}s, transform .5s ease ${i * 0.03}s`;
+            requestAnimationFrame(() => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+
+</html>
